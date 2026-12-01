@@ -7,9 +7,9 @@ $method = $_SERVER['REQUEST_METHOD'];
 if ($method === 'GET') {
     $ta = (int)($_GET['ta'] ?? 2026);
     $stmt = $pdo->prepare("
-        SELECT r.*, d.nama_divisi AS divisi 
+        SELECT r.*, p.kode_program, p.nama_program
         FROM renja_kegiatan r
-        JOIN divisi d ON r.divisi_id = d.id
+        LEFT JOIN program_kerja p ON r.program_id = p.id
         WHERE r.tahun_anggaran = ?
         ORDER BY r.id DESC
     ");
@@ -19,7 +19,7 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
-    $user = requireAuth(['Admin', 'Kordiv', 'Operator']);
+    $user = requireAuth(['Master', 'Admin']);
     $input = json_decode(file_get_contents('php://input'), true);
     if (!verifyCsrfToken($input['csrf_token'] ?? '')) {
         http_response_code(403);
@@ -48,31 +48,46 @@ if ($method === 'POST') {
         exit;
     }
 
+    if ($action === 'update_realisasi') {
+        $renjaId = (int)$input['renja_id'];
+        $serapanBaru = (float)($input['serapan'] ?? 0);
+        $cur = $pdo->prepare("SELECT pagu FROM renja_kegiatan WHERE id = ?");
+        $cur->execute([$renjaId]);
+        $row = $cur->fetch();
+        if (!$row || $serapanBaru > (float)$row['pagu']) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'Validasi Pagu: Nominal serapan tidak boleh melebihi pagu anggaran.']);
+            exit;
+        }
+        $pdo->prepare("UPDATE renja_kegiatan SET serapan = ?, tahap_pencairan = ?, status_kegiatan = ? WHERE id = ?")
+            ->execute([$serapanBaru, $input['tahap_pencairan'] ?? 'Belum Diajukan', $input['status_kegiatan'] ?? 'BERJALAN', $renjaId]);
+        echo json_encode(['status' => 'ok', 'message' => 'Realisasi & status tertib anggaran diperbarui']);
+        exit;
+    }
+
     $pagu = (float)($input['pagu'] ?? 0);
     $serapan = (float)($input['serapan'] ?? 0);
-
     if ($serapan > $pagu) {
         http_response_code(400);
         echo json_encode(['status' => 'error', 'message' => 'Validasi Pagu: Nominal serapan tidak boleh melebihi pagu anggaran.']);
         exit;
     }
 
-    $divisiId = (int)($input['divisi_id'] ?? 5);
     $rawTanggal = trim($input['tanggal'] ?? '');
     $tanggal = ($rawTanggal === '' || strtolower($rawTanggal) === 'belum') ? null : $rawTanggal;
 
     $stmt = $pdo->prepare("
-        INSERT INTO renja_kegiatan 
-        (tahun_anggaran, kode_kegiatan, nama_kegiatan, kelompok_anggaran, tipe_kegiatan, divisi_id, tanggal_kegiatan, pagu_semula, pagu, serapan, tahap_pencairan, status_kegiatan)
-        VALUES (:ta, :kode, :nama, :kelompok, :tipe, :divisi_id, :tanggal, :pagu_semula, :pagu, :serapan, :tahap, :status)
+        INSERT INTO renja_kegiatan
+        (tahun_anggaran, program_id, kode_kegiatan, nama_kegiatan, kelompok_anggaran, tipe_kegiatan, tanggal_kegiatan, pagu_semula, pagu, serapan, tahap_pencairan, status_kegiatan)
+        VALUES (:ta, :program_id, :kode, :nama, :kelompok, :tipe, :tanggal, :pagu_semula, :pagu, :serapan, :tahap, :status)
     ");
     $stmt->execute([
         ':ta' => (int)($input['tahun_anggaran'] ?? 2026),
+        ':program_id' => !empty($input['program_id']) ? (int)$input['program_id'] : null,
         ':kode' => $input['kode'],
         ':nama' => $input['nama'],
         ':kelompok' => $input['kelompok'] ?? 'Non-Operasional',
         ':tipe' => $input['tipe'] ?? 'Rapat Biasa',
-        ':divisi_id' => $divisiId,
         ':tanggal' => $tanggal,
         ':pagu_semula' => $pagu,
         ':pagu' => $pagu,

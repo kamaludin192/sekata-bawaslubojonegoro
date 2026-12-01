@@ -8,13 +8,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+requireAuth(['Master', 'Admin', 'User']);
+
 if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
     http_response_code(400);
     echo json_encode(['status' => 'error', 'message' => 'Berkas lampiran tidak ditemukan atau rusak.']);
     exit;
 }
 
-$kategori = ($_POST['kategori'] ?? 'spj') === 'pleno' ? 'bukti_pleno' : 'bukti_spj';
 $allowedMime = ['application/pdf', 'image/jpeg', 'image/png'];
 $finfo = new finfo(FILEINFO_MIME_TYPE);
 $mime = $finfo->file($_FILES['file']['tmp_name']);
@@ -33,7 +34,10 @@ if ($_FILES['file']['size'] > 10 * 1024 * 1024) {
 
 $ext = pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION);
 $safeName = date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . strtolower($ext);
-$targetDir = __DIR__ . '/../../uploads/' . $kategori . '/';
+$targetDir = __DIR__ . '/../../uploads/bukti_pleno/';
+if (!is_dir($targetDir)) {
+    mkdir($targetDir, 0755, true);
+}
 $targetPath = $targetDir . $safeName;
 
 if (!move_uploaded_file($_FILES['file']['tmp_name'], $targetPath)) {
@@ -44,6 +48,6 @@ if (!move_uploaded_file($_FILES['file']['tmp_name'], $targetPath)) {
 
 echo json_encode([
     'status' => 'ok',
-    'file_path' => 'uploads/' . $kategori . '/' . $safeName,
+    'file_path' => 'uploads/bukti_pleno/' . $safeName,
     'original_name' => basename($_FILES['file']['name'])
 ]);

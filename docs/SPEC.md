@@ -1,0 +1,120 @@
+# Papan Eksekusi & Spesifikasi Fase — SEKATA (`SPEC.md`)
+
+**Status Proyek:** Siap Eksekusi Bertahap (**Fase 1–5**)  
+**Referensi Utama:** [Aturan Agen (`AGENTS.md`)](AGENTS.md) · [Kebutuhan Bisnis (`PRD.md`)](PRD.md) · [Arsitektur & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Kontrak API (`API_SPEC.md`)](API_SPEC.md) · [Sistem Desain UI (`DESIGN.md`)](DESIGN.md)
+
+> **Catatan Penggunaan:** Dokumen ini adalah **papan eksekusi teknis** per fase beserta *checklist Feature Test* dan *Acceptance Criteria*. Kebutuhan bisnis terinci merujuk ke [PRD.md](PRD.md), skema & struktur SOLID ke [ARCHITECTURE.md](ARCHITECTURE.md), payload API ke [API_SPEC.md](API_SPEC.md), dan UI ke [DESIGN.md](DESIGN.md).
+
+---
+
+## 1. Ringkasan Keputusan Arsitektur & Target Lingkungan
+
+* **Arsitektur:** Laravel (PHP ≥ 8.2) + Inertia.js (**CSR**, tanpa SSR daemon) + Vue 3 + TypeScript + `shadcn-vue` + Hybrid `/api/v1/*` *stateful* + SQLite tunggal terisolasi (`storage/app/private/database/sekata.sqlite`).
+* **Pola Kode Wajib:** Controller tipis hanya memvalidasi `FormRequest`, memeriksa `Policy`, lalu memanggil `App\Actions\*`, `App\Data\*`, dan `App\Contracts\*` (ter-bind di `AppServiceProvider` ke `App\Infrastructure\*`).
+* **Cutover Greenfield:** Memensiunkan `index.html`, `login.html`, `verifikasi.html`, `backend/`, dan `uploads/` setelah portasi ke struktur Laravel (`public/index.php`).
+* **Target Deployment Sementara (Shared Hosting):**
+  * Ekstensi PHP wajib: `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `ctype`, `xml`, `bcmath`, `zip`, `gd`.
+  * `DocumentRoot` diarahkan ke `public/` (disertai panduan isolasi di atas `public_html` + `.htaccess` penolak dotfiles/storage).
+  * `CACHE_STORE=file`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database` (Cron cPanel `* * * * * cd /path/to/sekata && php artisan schedule:run >> /dev/null 2>&1`), `.user.ini` menaikkan batas unggah `.ZIP`, dan `npm run build` dijalankan di lokal/CI (tanpa Node.js di server).
+  * **Catatan Workstation Pengembang:** Saat spesifikasi disusun, `git`, `node`, dan `npm` sudah terpasang di Windows lokal, sedangkan **PHP ≥ 8.2 + Composer perlu dipasang lebih dulu** sebelum memulai Fase 1.
+
+---
+
+## 2. Papan Eksekusi Bertahap & Checklist Verifikasi (*Fase 1–5*)
+
+Aturan keras [AGENTS.md](AGENTS.md): kerjakan berurutan; jangan melangkah ke fase berikutnya sebelum seluruh checklist kode dan test pada fase aktif lulus 100%.
+
+### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
+**Deliverables Implementasi:**
+- [ ] Inisialisasi proyek Laravel + Inertia Vue 3 + TypeScript (`tsconfig.json`, Vite `vite.config.*`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`, `lucide-vue-next`, `tailwindcss`).
+- [ ] Implementasi `SqlitePragmaConfigurator` (`foreign_keys=ON`, `busy_timeout=5000`, `DB_SQLITE_JOURNAL_MODE=WAL|DELETE`, `synchronous=NORMAL`) dan `TransactionRunnerInterface` -> `SqliteImmediateTransactionRunner` (`BEGIN IMMEDIATE`).
+- [ ] Migrasi seluruh 14 tabel (`tahun_anggarans`, `users` + *partial unique index* `idx_users_single_active_admin`, 4 Dimensi + `SoftDeletes`, `rpd_targets`, `realisasi_logs`, `audit_logs`, `report_verifications`, `sessions`, `jobs`, `failed_jobs`) serta PHP 8.2 Backed Enums di `app/Enums/`.
+- [ ] Perintah Artisan: `sekata:bootstrap-master`, `sekata:check-sqlite`, dan `sekata:reset-2fa {email}`.
+- [ ] Gerbang Auth & 2FA: `/login` (*rate limit* `email + IP` berbasis file), `RotatePasswordAction` (`/password/change`, min 12 char), `VerifyTotpChallengeAction` + `BaconQrRenderer` (`/2fa/setup` QR SVG lokal + 8 Recovery Codes + `last_totp_step` anti-replay, `/2fa/challenge`), `ResetUserSecurityAction` (*one-time* 16 char), tanpa registrasi publik & tanpa *"Remember Me"*.
+- [ ] CRUD `tahun_anggarans` (termasuk edit TA `ARSIP`), `AuditLog`, manajemen sesi (`logout-others`), RBAC Policies dasar, dan `SecurityHeaders` middleware (`CSP` ketat tanpa `unsafe-eval`/CDN, `noindex`, `SAMEORIGIN`).
+
+**Checklist Test Wajib Fase 1 (`php artisan test` + build):**
+- [ ] Test koneksi SQLite PRAGMA (`foreign_keys = 1`, `busy_timeout = 5000`) & *partial unique index* `idx_users_single_active_admin` menolak aktifnya `Admin` kedua.
+- [ ] Test login gagal berulang memicu lock (`email + IP`) tanpa mengunci `Master` secara global dari IP lain; akun `is_active = false` ditolak.
+- [ ] Test gerbang paksa `/password/change`, enrollment QR SVG TOTP + 8 recovery codes, blokir kode TOTP yang dipakai ulang pada step yang sama, dan konsumsi single-use recovery code.
+- [ ] Test penolakan API `/api/v1/*` bila belum lolos `password.changed` atau `2fa.verified`.
+- [ ] Test pembuatan user & `reset-security` menghasilkan sandi acak sekali tampil, mencabut `sessions` lama, dan memblokir penonaktifan `Master` aktif terakhir serta blokir `Admin` menyentuh `Master`.
+- [ ] Test `vue-tsc --noEmit` & `npm run build` lulus 0 galat, tanpa URL CDN eksternal pada output `public/build/`.
+
+---
+
+### Fase 2 — Shell 8 Tab UI v4 (`Vue 3 + shadcn-vue`) & Dimensi 1–2
+**Deliverables Implementasi:**
+- [ ] Implementasi `resources/css/app.css`, `Components/ui/` (`shadcn-vue` murni tanpa logika bisnis), `Components/layout/` (Sidebar 8 Tab, Topbar + TA selector, `DarkModeToggle`, `Mode Paparan Pleno`, `IdleWarningDialog`), serta `Composables/useApiClient.ts` & `useIdleSessionGuard.ts` (pembersihan seluruh `localStorage` bisnis selain `sekata_dark_mode`).
+- [ ] Halaman Inertia `Pages/Auth/*` (dengan `#loginIntroCurtain` bebas simulasi offline) dan `Pages/Dashboard/Index.vue` + `GET /api/v1/bootstrap?ta={tahun}`.
+- [ ] Dimensi 1 (`Features/ProgramKerja/`): CRUD Program Kerja + *SoftDeletes guard* (ditolak jika punya RENJA aktif).
+- [ ] Dimensi 2 (`Features/Renja/`): Tambah & Edit Rincian RENJA (**kolom `pagu` & `pagu_semula` terkunci read-only**), filter, sinkronisasi tab **Jadwal** + pintasan lengkapi tanggal, dan *SoftDeletes guard* RENJA.
+
+**Checklist Test Wajib Fase 2:**
+- [ ] Test `ProgramKerjaPolicy` & `RenjaPolicy` untuk `Master`, `Admin` (boleh), vs `User` (403 pada mutasi).
+- [ ] Test `PUT /api/v1/renja/{id}` memblokir/mengabaikan perubahan `pagu` & `pagu_semula` di luar Revisi POK.
+- [ ] Test penghapusan `ProgramKerja` ditolak HTTP 422 jika masih ada `RenjaKegiatan` aktif; penghapusan `RenjaKegiatan` ditolak HTTP 422 jika `serapan > 0` atau punya log.
+- [ ] Test `GET /api/v1/bootstrap` tidak membocorkan NIP/lockout detail ke role `User` dan dapat memodifikasi TA berstatus `ARSIP` oleh `Master`/`Admin` dengan catatan `audit_logs`.
+
+---
+
+### Fase 3 — Dimensi 4 (Tertib Anggaran, Kurva-S Dinamis) & Impor/Ekspor Excel
+**Deliverables Implementasi:**
+- [ ] `ExecuteRevisiPokAction` + `RevisiPokData` DTO (jalur tunggal perubahan `pagu` + `revisi_pagu_logs` dalam `BEGIN IMMEDIATE`).
+- [ ] CRUD `rpd_targets` per TA (modal **Atur Target RPD**, validasi monoton naik `0..100%`) & `RecordRealisasiAction` (wajib `tanggal_realisasi <= today` dalam TA terkait, `bcmath` skala 2, dukung koreksi turun `serapan_sesudah`).
+- [ ] Sinkronisasi otomatis entri `realisasi_logs` awal saat `Create RENJA` atau `Import XLSX` memiliki `Serapan > 0` (`tanggal_kegiatan`, atau `today` untuk TA berjalan/depan, atau `YYYY-12-31` untuk TA arsip).
+- [ ] `CalculateKurvaSAction` + `KurvaSPointData` + `Composables/useKurvaS.ts` (12 bulan TA lampau, `1..bulanSekarang` + `null` untuk TA aktif, seluruhnya `null` untuk TA rencana).
+- [ ] `ImportRenjaExcelAction` (*insert-only* dalam 1 transaksi atomik) + Ekspor `.XLSX` lokal (`vendor/xlsx.full.min.js`).
+
+**Checklist Test Wajib Fase 3:**
+- [ ] Test `ExecuteRevisiPokAction` atomik memperbarui `pagu`, menyimpan `revisi_pagu_logs`, dan mencatat `audit_logs`.
+- [ ] Test validasi `rpd_targets` menolak persentase menurun (`bulan N < bulan N-1`) atau di luar `0..100`.
+- [ ] Test `RecordRealisasiAction` menolak `serapan_sesudah > pagu` atau tanggal masa depan/lintas TA, menerima koreksi turun, serta menghasilkan deret Kurva-S `bcmath` akurat (`null` pada bulan mendatang).
+- [ ] Test `Create RENJA` & `Import XLSX` dengan `Serapan > 0` otomatis membuat `realisasi_logs` sehingga KPI sama dengan titik akhir Kurva-S.
+- [ ] Test `ImportRenjaExcelAction` melakukan rollback total (HTTP 422 dengan daftar baris error) jika ada duplikat `kode_kegiatan` atau `kode_program` tidak terdaftar pada TA aktif.
+
+---
+
+### Fase 4 — Dimensi 3 (Notulen → Lembar Pleno → Keputusan Pleno) & Bukti Privat
+**Deliverables Implementasi:**
+- [ ] CRUD Notulen (`Features/Pleno/`) dengan penguncian Edit & *SoftDeletes* jika sudah berstatus `MASUK PLENO`.
+- [ ] `RatifyLembarPlenoAction` (khusus `Master`), CRUD & Edit Instruksi Pleno (khusus `Master`), `ReopenKeputusanPlenoAction` (`Master` mengubah `SELESAI -> PROSES`), dan pelaporan tindak lanjut oleh `pelaksana_id` (mendukung semua akun aktif) / `Master`.
+- [ ] `UploadBuktiPlenoAction` + `LocalPrivateBuktiStorage` (`PrivateBuktiStorageInterface`): maks 10 MB, cek MIME nyata `finfo` (PDF/JPG/PNG), tolak SVG/HTML/double extension, simpan UUID di `storage/app/private/bukti_pleno/{ta}/`, stream privat via `GET /api/v1/pleno/{id}/bukti` (`nosniff`).
+
+**Checklist Test Wajib Fase 4:**
+- [ ] Test `Admin` ditolak (403) saat mencoba mempromosikan Notulen (`RatifyLembarPlenoAction`), membuat/mengedit/menghapus `keputusan_pleno`, atau melakukan `reopen`.
+- [ ] Test Notulen berstatus `MASUK PLENO` menolak edit & arsip (`422`), dan Keputusan Pleno berstatus `SELESAI` atau memiliki `lampiran_bukti` menolak arsip (`422`).
+- [ ] Test `User` hanya bisa melaporkan tindak lanjut & mengunggah/mengunduh `lampiran_bukti` untuk tugas dengan `pelaksana_id === auth->id` saat status != `SELESAI`, dan tidak bisa mengedit ulang sampai `Master` menjalankan `reopen`.
+- [ ] Test upload bukti menolak SVG/PHP spoofed JPG dan akses statis HTTP ke `/storage/` / `/uploads/` gagal `404/403`.
+
+---
+
+### Fase 5 — Verifikasi QR Publik (`/verifikasi`), Ekspor `.DOC`, Backup/Restore `.ZIP`, & Kesiapan Deploy
+**Deliverables Implementasi:**
+- [ ] `IssueReportQrAction`, `RevokeReportQrAction`, `BaconQrRenderer`, & `[OCP]` Builders (`Infrastructure/Qr/Builders/*` untuk 4 `ReportType`: `renja_rekap`, `anggaran_ringkasan`, `lembar_pleno`, `berita_acara_pleno`).
+- [ ] `LembarPlenoDocGenerator` & `BeritaAcaraDocGenerator` (`Infrastructure/Documents/`) + endpoint `/api/v1/notulen/export-doc` & `/api/v1/pleno/export-doc` menyematkan QR PNG *inline* (mendukung filter nomor atau seluruh TA).
+- [ ] Halaman publik Inertia `Pages/Public/Verifikasi.vue` (`/verifikasi` & `/verifikasi.html`, `throttle:30,1`, `X-Robots-Tag: noindex, nofollow`) membaca eksklusif `?code=`.
+- [ ] `ExportBackupZipAction` & `RestoreBackupZipAction` + `ZipSecurityInspector` (anti Zip-Slip, symlink, zip-bomb, SHA-256, staging swap, konfirmasi Password + TOTP `Master`, pemetaan `pelaksana_id` by `email`, resolusi bentrok `Admin`, pelestarian `audit_logs` & `report_verifications`).
+- [ ] Pengemasan deploy Shared Hosting (`.htaccess`, `.user.ini`, panduan `DocumentRoot` / `public_html`) & uji akhir seluruh halaman desktop/mobile.
+
+**Checklist Test Wajib Fase 5:**
+- [ ] Test `User` ditolak (403) menerbitkan token QR; `Admin` ditolak (403) mencabut token QR (`revoked_at`); `Master` dapat menerbitkan & mencabut.
+- [ ] Test `/verifikasi` menampilkan payload snapshot sah dari DB meski parameter query lain dimanipulasi, menampilkan status `DICABUT` pasca-revoke, bebas kebocoran nama staf/isi pleno/lampiran, dan terkena `429` sesudah 30 req/menit.
+- [ ] Test `/api/v1/notulen/export-doc` & `/api/v1/pleno/export-doc` mengembalikan file Word `.DOC` berisi QR PNG *inline* (`data:image/png;base64,...`).
+- [ ] Test `ExportBackupZipAction` bebas `password` / `two_factor_*` / `audit_logs`, dan `RestoreBackupZipAction` menolak `Admin` (403), mewajibkan Password + TOTP `Master`, menolak Zip Slip / SHA-256 palsu, memulihkan full domain + lampiran, menonaktifkan bentrok `Admin`, dan menjaga `audit_logs` + `report_verifications` utuh.
+- [ ] Uji final: `php artisan test` hijau 100%, `vue-tsc --noEmit` & `npm run build` hijau tanpa CDN eksternal, dan inspeksi visual/a11y browser desktop & mobile sesuai `DESIGN.md`.
+
+---
+
+## 3. Matriks Kelulusan Acceptance Criteria ([PRD.md](PRD.md))
+
+| ID | Kriteria Go-Live | Fase Verifikasi | Status |
+| :--- | :--- | :---: | :---: |
+| **AC-01** | Instalasi bersih SQLite + bootstrap Master + paksa ganti sandi & 2FA TOTP | Fase 1 | [ ] |
+| **AC-02** | Sinkronisasi data 4 Dimensi lintas perangkat tanpa `localStorage` bisnis/simulasi | Fase 2–4 | [ ] |
+| **AC-03** | Penegakan DB `idx_users_single_active_admin`, RBAC Policy, kunci pagu, `SoftDeletes`, & `reopen` | Fase 1–4 | [ ] |
+| **AC-04** | Kurva-S dinamis `rpd_targets` + `realisasi_logs` + rollback Excel duplikat | Fase 3 | [ ] |
+| **AC-05** | Storage `lampiran_bukti` privat di luar `public/` + stream berotorisasi | Fase 4 | [ ] |
+| **AC-06** | Backup `.ZIP` bebas kredensial + Restore `.ZIP` atomik Password+TOTP | Fase 5 | [ ] |
+| **AC-07** | QR cetak web & `.DOC` PNG tervalidasi anti-tampering di `/verifikasi` | Fase 5 | [ ] |
+| **AC-08** | `vue-tsc` + `npm run build` bebas CDN + uji visual/a11y UI v4 desktop & mobile | Fase 1–5 | [ ] |

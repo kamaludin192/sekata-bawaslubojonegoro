@@ -26,7 +26,7 @@
             <span class="px-2 py-0.5 rounded bg-rose-800 text-amber-300 font-bold uppercase tracking-wider">Mode Paparan Pleno</span>
             <span>Bawaslu Kabupaten Bojonegoro • Tahun Anggaran <strong id="presTaLabel">2026</strong></span>
         </div>
-        <button onclick="togglePresentationMode()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5">
+        <button type="button" onclick="togglePresentationMode()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5">
             <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i> Keluar Mode Paparan
         </button>
     </div>
@@ -44,14 +44,14 @@
                 <p class="text-sm font-bold uppercase tracking-wider">Badan Pengawas Pemilihan Umum</p>
                 <p class="text-lg font-extrabold uppercase tracking-wide">Kabupaten Bojonegoro</p>
                 <p class="text-[11px] text-slate-700 mt-0.5">Jl. Pahlawan No. 7, Kadipaten, Kec. Bojonegoro, Kabupaten Bojonegoro, Jawa Timur 62111</p>
-                <p class="text-[10px] text-slate-600">Laman: bojonegoro.bawaslu.go.id • Pos-el: sekretariat@bojonegoro.bawaslu.go.id</p>
+                <p class="text-[10px] text-slate-600">Laman: bojonegoro.bawaslu.go.id • SEKATA — Sistem Koordinasi Tata Kelola Kelembagaan</p>
             </div>
             <div id="printTaBadge" class="w-20 text-right font-mono text-[10px] text-slate-600 font-bold">
                 TA 2026
             </div>
         </div>
         <div class="mt-4 pt-3 border-t border-slate-300 flex items-center justify-between">
-            <p id="printReportTitle" class="text-sm font-bold uppercase">LAPORAN REALISASI ANGGARAN DAN KEGIATAN (RENJA)</p>
+            <p id="printReportTitle" class="text-sm font-bold uppercase">LAPORAN KONTROL KEGIATAN DAN ANGGARAN (RENJA)</p>
             <span id="printTimestamp" class="text-[11px] font-mono"></span>
         </div>
     </div>
@@ -76,34 +76,36 @@
 
             <!-- Menu List -->
             <nav class="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto" aria-label="Menu Utama SEKATA">
-                <div class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ringkasan & Anggaran</div>
-                
+                <div class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ringkasan &amp; Tata Kelola</div>
+
                 <button id="navDashboardBtn" type="button" onclick="switchTab('dashboard')" class="nav-item active w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-lg transition-colors" data-tab="dashboard">
                     <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                     <span id="navDashboardLabel">Ikhtisar Eksekutif</span>
                 </button>
 
+                <button id="navProgramBtn" type="button" onclick="switchTab('program')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="program">
+                    <i data-lucide="compass" class="w-4 h-4"></i>
+                    <span>Program Kerja</span>
+                </button>
+
                 <button id="navRenjaBtn" type="button" onclick="switchTab('renja')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="renja">
                     <i data-lucide="table-2" class="w-4 h-4"></i>
-                    <span>Data RENJA & Revisi POK</span>
+                    <span>Data RENJA &amp; POK</span>
                 </button>
 
-                <button id="navApprovalBtn" type="button" onclick="switchTab('approval')" class="nav-item w-full flex items-center justify-between px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="approval">
-                    <div class="flex items-center gap-2.5">
-                        <i data-lucide="check-square" class="w-4 h-4"></i>
-                        <span>Persetujuan Perubahan</span>
-                    </div>
-                    <span id="badgeApproval" class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">0</span>
+                <button id="navJadwalBtn" type="button" onclick="switchTab('jadwal')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="jadwal">
+                    <i data-lucide="calendar" class="w-4 h-4"></i>
+                    <span>Jadwal Kegiatan</span>
                 </button>
 
-                <div class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Musyawarah & Pleno</div>
+                <div id="navPlenoGroupLabel" class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Persidangan &amp; Pleno</div>
 
-                <button id="navAspirasiBtn" type="button" onclick="switchTab('aspirasi')" class="nav-item w-full flex items-center justify-between px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="aspirasi">
+                <button id="navNotulenBtn" type="button" onclick="switchTab('notulen')" class="nav-item w-full flex items-center justify-between px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="notulen">
                     <div class="flex items-center gap-2.5">
-                        <i data-lucide="lightbulb" class="w-4 h-4"></i>
-                        <span>Pojok Aspirasi & Usulan</span>
+                        <i data-lucide="pen-line" class="w-4 h-4"></i>
+                        <span>Notulen &amp; Lembar Pleno</span>
                     </div>
-                    <span id="badgeAspirasi" class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">0</span>
+                    <span id="badgeNotulen" class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">0</span>
                 </button>
 
                 <button id="navPlenoBtn" type="button" onclick="switchTab('pleno')" class="nav-item w-full flex items-center justify-between px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="pleno">
@@ -114,12 +116,7 @@
                     <span id="badgePleno" class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">0</span>
                 </button>
 
-                <button id="navJadwalBtn" type="button" onclick="switchTab('jadwal')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="jadwal">
-                    <i data-lucide="calendar" class="w-4 h-4"></i>
-                    <span>Jadwal Kegiatan</span>
-                </button>
-
-                <div id="navAdminGroupLabel" class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Administrasi & Cadangan</div>
+                <div id="navAdminGroupLabel" class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Administrasi &amp; Cadangan</div>
 
                 <button id="navUsersBtn" type="button" onclick="switchTab('users')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="users">
                     <i data-lucide="users" class="w-4 h-4"></i>
@@ -128,12 +125,7 @@
 
                 <button id="navTautanBtn" type="button" onclick="switchTab('tautan')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="tautan">
                     <i data-lucide="grid" class="w-4 h-4"></i>
-                    <span>Portal & Backup Data</span>
-                </button>
-
-                <button id="navLogsBtn" type="button" onclick="switchTab('logs')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-lg text-slate-600 hover:bg-slate-100/70 transition-colors" data-tab="logs">
-                    <i data-lucide="history" class="w-4 h-4"></i>
-                    <span>Audit Trail & Log Email</span>
+                    <span>Portal &amp; Backup Data</span>
                 </button>
             </nav>
 
@@ -141,8 +133,8 @@
             <div class="p-3.5 border-t border-slate-200 bg-slate-50 space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <p id="activeUserRoleLabel" class="text-xs font-semibold text-slate-900 truncate">Administrator Sistem</p>
-                        <p id="activeUserEmail" class="text-[11px] font-mono text-slate-500 truncate">sekretariat@bojonegoro.bawaslu.go.id</p>
+                        <p id="activeUserRoleLabel" class="text-xs font-semibold text-slate-900 truncate">Master (Pimpinan)</p>
+                        <p id="activeUserEmail" class="text-[11px] font-mono text-slate-500 truncate">master@bojonegoro.bawaslu.go.id</p>
                     </div>
                     <span id="activeAuthModeBadge" class="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Lokal</span>
                 </div>
@@ -154,24 +146,11 @@
                     </summary>
                     <div class="space-y-2 mt-2.5">
                         <div>
-                            <label for="roleSelector" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Peran & Kewenangan</label>
+                            <label for="roleSelector" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Peran &amp; Kewenangan</label>
                             <select id="roleSelector" onchange="changeRole()" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:border-[#881337]">
-                                <option value="Admin">Administrator Sistem</option>
-                                <option value="Pimpinan">Pimpinan (Ketua / Anggota)</option>
-                                <option value="Kordiv">Koordinator Divisi (Kordiv)</option>
-                                <option value="PIC">PIC / Staf Pelaksana</option>
-                                <option value="Operator">Operator Data RENJA</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="activeDivisiScope" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Batasan Divisi</label>
-                            <select id="activeDivisiScope" onchange="changeRole()" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:border-[#881337]">
-                                <option value="ALL">Semua Divisi (Akses Penuh)</option>
-                                <option value="Pencegahan & Parmas">Pencegahan & Parmas</option>
-                                <option value="Penanganan Pelanggaran">Penanganan Pelanggaran</option>
-                                <option value="SDMO & Diklat">SDMO & Diklat</option>
-                                <option value="Hukum & Penyelesaian Sengketa">Hukum & Sengketa</option>
-                                <option value="Sekretariat">Sekretariat</option>
+                                <option value="Master">Master — Pimpinan Bawaslu</option>
+                                <option value="Admin">Admin — Administrator &amp; Notulen (1 Orang)</option>
+                                <option value="User">User — Staf Pelaksana</option>
                             </select>
                         </div>
                     </div>
@@ -202,11 +181,11 @@
                             <span>/</span>
                             <span id="breadcrumbCurrent" class="text-slate-600 font-medium">Ikhtisar Eksekutif</span>
                         </div>
-                        <h1 id="pageTitle" class="font-bold text-slate-900 text-xl sm:text-[22px] leading-tight truncate">Ikhtisar Eksekutif Kegiatan & Anggaran</h1>
+                        <h1 id="pageTitle" class="font-bold text-slate-900 text-xl sm:text-[22px] leading-tight truncate">Kontrol Penuh Tata Kelola Kelembagaan</h1>
                     </div>
                 </div>
 
-                <!-- Right Toolbar: Tahun Anggaran, Mode Paparan, Dark Mode, Role -->
+                <!-- Right Toolbar -->
                 <div class="flex items-center gap-2.5">
                     <select id="tahunAnggaranSelector" aria-label="Pilih Tahun Anggaran" onchange="changeTahunAnggaran()" title="Pilih Tahun Anggaran" class="font-mono text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300 rounded-lg px-2.5 py-1.5">
                         <option value="2026">TA 2026</option>
@@ -225,7 +204,7 @@
 
                     <div id="roleIndicator" class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-rose-50/70 border border-rose-200/80 text-xs font-medium text-rose-950">
                         <span class="w-1.5 h-1.5 rounded-full bg-rose-700"></span>
-                        <span>Administrator Sistem</span>
+                        <span>Master (Pimpinan)</span>
                     </div>
                 </div>
             </header>
@@ -248,20 +227,22 @@
                     <div id="roleWorkspaceSection" class="role-workspace-card no-print">
                         <h2 class="font-bold text-slate-900">Ikhtisar Peran &amp; Prioritas Kerja SEKATA</h2>
                     </div>
+
                     <!-- Early Warning Alert Banner -->
                     <div id="earlyWarningBanner" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-start gap-3">
                             <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
                             <div class="text-xs">
-                                <p class="font-bold text-amber-900">Peringatan Dini Deviasi Anggaran (Potensi Geser)</p>
+                                <p class="font-bold text-amber-900">Peringatan Kontrol Tertib Anggaran (Potensi Geser / Lewat Jadwal)</p>
                                 <p id="earlyWarningText" class="text-amber-800 mt-0.5"></p>
                             </div>
                         </div>
-                        <button onclick="switchTab('renja')" class="px-3 py-1.5 rounded-lg bg-amber-900 text-white text-xs font-semibold shrink-0 hover:bg-amber-800">
+                        <button type="button" onclick="switchTab('renja')" class="px-3 py-1.5 rounded-lg bg-amber-900 text-white text-xs font-semibold shrink-0 hover:bg-amber-800">
                             Tinjau Pos Kegiatan
                         </button>
                     </div>
 
+                    <!-- 4 DIMENSI KPI CARDS -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
                             <div class="flex items-center justify-between text-slate-500 mb-2">
@@ -269,7 +250,7 @@
                                 <i data-lucide="briefcase" class="w-4 h-4 text-rose-800"></i>
                             </div>
                             <p id="kpiPagu" class="kpi-metric font-mono font-semibold text-xl text-slate-900 tabular-nums">Rp 0</p>
-                            <p id="kpiCountKegiatan" class="text-[11px] text-slate-500 mt-1.5">0 Pos Kegiatan Terdaftar</p>
+                            <p id="kpiCountKegiatan" class="text-[11px] text-slate-500 mt-1.5">0 Pos Kegiatan • 0 Program</p>
                         </div>
 
                         <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
@@ -288,20 +269,20 @@
 
                         <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
                             <div class="flex items-center justify-between text-slate-500 mb-2">
-                                <span class="text-xs font-medium">Sisa Pagu Anggaran</span>
-                                <i data-lucide="wallet" class="w-4 h-4 text-sky-600"></i>
+                                <span class="text-xs font-medium">Sisa Pagu &amp; Capaian Program</span>
+                                <i data-lucide="compass" class="w-4 h-4 text-sky-600"></i>
                             </div>
                             <p id="kpiSisa" class="kpi-metric font-mono font-semibold text-xl text-slate-900 tabular-nums">Rp 0</p>
-                            <p class="text-[11px] text-slate-500 mt-1.5">Saldo efektif belum terserap</p>
+                            <p id="kpiProgramAvg" class="text-[11px] text-slate-500 mt-1.5">Rata-rata capaian program: 0%</p>
                         </div>
 
                         <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
                             <div class="flex items-center justify-between text-slate-500 mb-2">
-                                <span class="text-xs font-medium">Tindak Lanjut Pleno</span>
+                                <span class="text-xs font-medium">Keputusan &amp; Lembar Pleno</span>
                                 <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
                             </div>
                             <p id="kpiPlenoAktif" class="kpi-metric font-mono font-semibold text-xl text-slate-900">0 Aktif</p>
-                            <p class="text-[11px] text-amber-700 font-medium mt-1.5">Pengingat Email & Eskalasi Pimpinan</p>
+                            <p id="kpiLembarReady" class="text-[11px] text-amber-700 font-medium mt-1.5">0 butir di Lembar Pleno</p>
                         </div>
                     </div>
 
@@ -322,8 +303,8 @@
 
                         <div class="lg:col-span-4 bg-white p-6 rounded-xl border border-slate-200/90 shadow-2xs flex flex-col justify-between">
                             <div>
-                                <h3 class="font-bold text-sm text-slate-900">Distribusi Status RENJA</h3>
-                                <p class="text-xs text-slate-500 mb-4">Klasifikasi status pelaksanaan kegiatan</p>
+                                <h3 class="font-bold text-sm text-slate-900">Distribusi Status Tertib Anggaran</h3>
+                                <p class="text-xs text-slate-500 mb-4">Klasifikasi status pelaksanaan kegiatan RENJA</p>
                             </div>
                             <div class="h-44 flex items-center justify-center">
                                 <canvas id="statusChart"></canvas>
@@ -332,18 +313,26 @@
                         </div>
                     </div>
 
-                    <!-- PERBANDINGAN PER DIVISI & KELOMPOK ANGGARAN -->
+                    <!-- KONTROL PROGRAM, TAHAPAN PENCAIRAN & KELOMPOK ANGGARAN -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                        <div class="lg:col-span-7 bg-white p-6 rounded-xl border border-slate-200/90 shadow-2xs">
-                            <div class="flex items-center justify-between mb-4">
-                                <div>
-                                    <h3 class="font-bold text-sm text-slate-900">Pagu & Serapan per Divisi</h3>
-                                    <p class="text-xs text-slate-500">Rekapitulasi serapan anggaran tiap divisi</p>
+                        <div class="lg:col-span-7 bg-white p-6 rounded-xl border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-5">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <div>
+                                        <h3 class="font-bold text-sm text-slate-900">Ringkasan Program Kerja Kelembagaan</h3>
+                                        <p class="text-xs text-slate-500">Pemantauan capaian program strategis lintas kelembagaan</p>
+                                    </div>
+                                    <button type="button" onclick="switchTab('program')" class="text-[11px] font-semibold text-rose-800 hover:underline">Lihat Program</button>
                                 </div>
-                                <span class="text-[11px] font-mono text-slate-400">Juta Rupiah</span>
+                                <div id="dashboardProgramList" class="divide-y divide-slate-100"></div>
                             </div>
-                            <div class="h-56">
-                                <canvas id="budgetChart"></canvas>
+
+                            <div class="pt-4 border-t border-slate-100">
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <h3 class="font-bold text-sm text-slate-900">Kontrol Tahapan Pencairan (SPJ → SP2D)</h3>
+                                    <span id="anggaranCompliancePill" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Tertib SP2D: 0%</span>
+                                </div>
+                                <div id="tahapPencairanSummary" class="space-y-2"></div>
                             </div>
                         </div>
 
@@ -357,8 +346,8 @@
                             </div>
                             <div class="mt-4 pt-3 border-t border-slate-100">
                                 <div class="flex items-center justify-between mb-2">
-                                    <span class="font-bold text-xs text-slate-900">Tindak Lanjut Pleno Aktif</span>
-                                    <button onclick="switchTab('pleno')" class="text-[11px] font-semibold text-rose-800 hover:underline">Buka Register</button>
+                                    <span class="font-bold text-xs text-slate-900">Instruksi Keputusan Pleno Aktif</span>
+                                    <button type="button" onclick="switchTab('pleno')" class="text-[11px] font-semibold text-rose-800 hover:underline">Buka Register</button>
                                 </div>
                                 <div id="dashboardPlenoList" class="divide-y divide-slate-100"></div>
                             </div>
@@ -366,7 +355,22 @@
                     </div>
                 </section>
 
-                <!-- 2. DATA RENJA & REALISASI -->
+                <!-- 2. DIMENSI 1: PROGRAM KERJA KELEMBAGAAN -->
+                <section id="tab-program" class="tab-panel hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-bold text-slate-900">Program Kerja Kelembagaan</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Kontrol sasaran strategis, penanggung jawab pimpinan, target output, dan progres capaian (%).</p>
+                        </div>
+                        <button type="button" id="btnAddProgram" onclick="openProgramModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#881337] hover:bg-[#700F2D] rounded-lg transition-colors shrink-0">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            Tambah Program
+                        </button>
+                    </div>
+                    <div id="programCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- 3. DIMENSI 2 & 4: DATA RENJA, TERTIB ANGGARAN & REVISI POK -->
                 <section id="tab-renja" class="tab-panel hidden space-y-4">
                     <div class="bg-white p-4 rounded-xl border border-slate-200/90 flex flex-col xl:flex-row gap-3 justify-between items-center no-print">
                         <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
@@ -375,15 +379,10 @@
                                 <input type="text" id="searchRenja" aria-label="Cari kode atau kegiatan RENJA" onkeyup="renderRenjaTable()" placeholder="Cari kode atau kegiatan..."
                                     class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:border-[#881337]">
                             </div>
-                            <select id="filterDivisi" aria-label="Filter berdasarkan divisi" onchange="renderRenjaTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
-                                <option value="ALL">Semua Divisi</option>
-                                <option value="SDMO & Diklat">SDMO & Diklat</option>
-                                <option value="Pencegahan & Parmas">Pencegahan & Parmas</option>
-                                <option value="Penanganan Pelanggaran">Penanganan Pelanggaran</option>
-                                <option value="Hukum & Penyelesaian Sengketa">Hukum & Sengketa</option>
-                                <option value="Sekretariat">Sekretariat</option>
+                            <select id="filterProgramRenja" aria-label="Filter berdasarkan program kerja" onchange="renderRenjaTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 max-w-[200px]">
+                                <option value="ALL">Semua Program</option>
                             </select>
-                            <select id="filterStatus" aria-label="Filter berdasarkan status kegiatan" onchange="renderRenjaTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
+                            <select id="filterStatusRenja" aria-label="Filter berdasarkan status kegiatan" onchange="renderRenjaTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
                                 <option value="ALL">Semua Status</option>
                                 <option value="BERJALAN">BERJALAN</option>
                                 <option value="TERLAKSANA DAN TERSERAP">TERLAKSANA DAN TERSERAP</option>
@@ -391,26 +390,26 @@
                                 <option value="BELUM TERLAKSANA">BELUM TERLAKSANA</option>
                                 <option value="POTENSI GESER">POTENSI GESER</option>
                             </select>
-                            <button onclick="toggleTableDensity()" id="btnDensity" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors" title="Ubah kerapatan baris tabel">
+                            <button type="button" onclick="toggleTableDensity()" id="btnDensity" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors" title="Ubah kerapatan baris tabel">
                                 <i data-lucide="rows-3" class="w-3.5 h-3.5"></i>
                                 <span>Ringkas</span>
                             </button>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto justify-end">
-                            <button onclick="exportRenjaExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors">
+                            <button type="button" onclick="exportRenjaExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors">
                                 <i data-lucide="file-down" class="w-3.5 h-3.5 text-emerald-600"></i>
                                 XLSX
                             </button>
-                            <button onclick="printOfficialReport('LAPORAN REALISASI ANGGARAN DAN KEGIATAN (RENJA)')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors">
+                            <button type="button" onclick="printOfficialReport('LAPORAN KONTROL KEGIATAN DAN ANGGARAN (RENJA)')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors">
                                 <i data-lucide="printer" class="w-3.5 h-3.5 text-slate-600"></i>
-                                Cetak Kop & QR
+                                Cetak Kop &amp; QR
                             </button>
-                            <button id="btnImportExcel" onclick="openModal('modalImport')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors">
+                            <button type="button" id="btnImportExcel" onclick="openModal('modalImport')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors">
                                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                                 Impor
                             </button>
-                            <button id="btnAddRenja" onclick="openModal('modalRenja')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#881337] hover:bg-[#700F2D] rounded-lg transition-colors">
+                            <button type="button" id="btnAddRenja" onclick="openModal('modalRenja')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#881337] hover:bg-[#700F2D] rounded-lg transition-colors">
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                                 Tambah Kegiatan
                             </button>
@@ -423,15 +422,15 @@
                                 <thead>
                                     <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                         <th class="py-3 px-4">Kode</th>
-                                        <th class="py-3 px-4">Uraian Kegiatan</th>
-                                        <th class="py-3 px-4">Divisi / Kelompok</th>
+                                        <th class="py-3 px-4">Uraian Kegiatan &amp; Program</th>
+                                        <th class="py-3 px-4">Kelompok / Tipe</th>
                                         <th class="py-3 px-4">Jadwal</th>
                                         <th class="py-3 px-4 text-right">Pagu (Rp)</th>
-                                        <th class="py-3 px-4 text-right">Serapan & Progres</th>
+                                        <th class="py-3 px-4 text-right">Serapan &amp; Progres</th>
                                         <th class="py-3 px-4 text-right">Sisa Pagu</th>
                                         <th class="py-3 px-4">Tahap Keuangan</th>
                                         <th class="py-3 px-4">Status</th>
-                                        <th class="py-3 px-4 text-center no-print">Tindakan</th>
+                                        <th class="py-3 px-4 text-center no-print">Kontrol</th>
                                     </tr>
                                 </thead>
                                 <tbody id="renjaTableBody" class="divide-y divide-slate-200/70 text-xs"></tbody>
@@ -443,7 +442,7 @@
                     <div class="bg-white p-5 rounded-xl border border-slate-200/90 space-y-3 no-print">
                         <div class="flex items-center justify-between">
                             <div>
-                                <h3 class="font-bold text-xs text-slate-900">Riwayat Pergeseran Anggaran & Revisi POK/DIPA</h3>
+                                <h3 class="font-bold text-xs text-slate-900">Riwayat Pergeseran Anggaran &amp; Revisi POK/DIPA</h3>
                                 <p class="text-[11px] text-slate-500">Catatan histori perubahan pagu semula menjadi pagu revisi beserta nomor pengesahan.</p>
                             </div>
                             <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600">Audit POK</span>
@@ -452,73 +451,13 @@
                     </div>
                 </section>
 
-                <!-- 3. PERSETUJUAN PERUBAHAN -->
-                <section id="tab-approval" class="tab-panel hidden space-y-4">
-                    <div class="bg-white p-5 rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="font-bold text-slate-900">Verifikasi & Persetujuan Perubahan Data</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Tinjau lampiran dokumen SPJ sebelum memberikan persetujuan perubahan serapan dan tahapan SP2D.</p>
-                        </div>
-                        <span class="text-xs text-slate-600">
-                            Kewenangan Eksekusi: <strong class="text-slate-800">Pimpinan / Kordiv / Admin</strong>
-                        </span>
-                    </div>
-                    <div id="approvalListContainer" class="space-y-3"></div>
-                </section>
-
-                <!-- 4. POJOK ASPIRASI & USULAN JAJARAN (CROWDSOURCING PEMIKIRAN) -->
-                <section id="tab-aspirasi" class="tab-panel hidden space-y-4">
-                    <div class="bg-white p-5 rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="font-bold text-slate-900">Pojok Aspirasi, Pemikiran Jajaran & Bahan Rapat Pleno</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Ruang partisipatif bagi seluruh staf dan divisi untuk menuangkan gagasan, kendala lapangan, dan usulan pergeseran anggaran.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openRangkumanDimPleno()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors">
-                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                                Rangkuman Matriks Pleno (DIM)
-                            </button>
-                            <button onclick="openModal('modalAspirasi')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#881337] hover:bg-[#700F2D] rounded-lg transition-colors">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                Tuangkan Pemikiran / Usulan
-                            </button>
-                        </div>
-                    </div>
-                    <div id="aspirasiCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-                </section>
-
-                <!-- 5. KEPUTUSAN PLENO -->
-                <section id="tab-pleno" class="tab-panel hidden space-y-4">
-                    <div class="bg-white p-5 rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-                        <div>
-                            <h2 class="font-bold text-slate-900">Register Keputusan Rapat Pleno & Tindak Lanjut</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Dilengkapi nomor sidang pleno, generator Berita Acara resmi, pengingat email H-30/H-7, dan unggah dokumen bukti.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openBeritaAcaraPleno()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors">
-                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                                Pratinjau Berita Acara Pleno
-                            </button>
-                            <button onclick="printOfficialReport('REKAPITULASI TINDAK LANJUT KEPUTUSAN RAPAT PLENO')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors">
-                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                                Cetak Register Pleno
-                            </button>
-                            <button id="btnAddPleno" onclick="openModal('modalPleno')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#881337] hover:bg-[#700F2D] rounded-lg transition-colors">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                Catat Keputusan Pleno
-                            </button>
-                        </div>
-                    </div>
-                    <div id="plenoCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-                </section>
-
-                <!-- 6. JADWAL KEGIATAN -->
+                <!-- 4. JADWAL KEGIATAN (UI TAB JADWAL UTAMA TANPA SEKAT DIVISI) -->
                 <section id="tab-jadwal" class="tab-panel hidden space-y-6">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <div class="lg:col-span-8 bg-white p-6 rounded-xl border border-slate-200/90">
                             <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                                 <div>
-                                    <h3 class="font-bold text-sm text-slate-900">Agenda Kegiatan Terjadwal</h3>
+                                    <h2 class="font-bold text-slate-900">Agenda Kegiatan Terjadwal</h2>
                                     <p class="text-xs text-slate-500">Daftar kegiatan RENJA dengan tanggal pelaksanaan definitif</p>
                                 </div>
                                 <span id="jadwalTaBadge" class="font-mono text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-700">TA 2026</span>
@@ -539,14 +478,76 @@
                     </div>
                 </section>
 
-                <!-- 7. MANAJEMEN PENGGUNA (CRUD USER ADMIN) -->
+                <!-- 5. DIMENSI 3 (TAHAP 1-2): NOTULEN & LEMBAR PLENO -->
+                <section id="tab-notulen" class="tab-panel hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-bold text-slate-900">Catatan Notulen &amp; Lembar Pleno Terpadu</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Alur: Notulen mencatat <strong>usulan dari siapa</strong> → dihimpun menjadi satu di <strong>Lembar Pleno</strong> → ditetapkan ke Keputusan Pleno.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openLembarPlenoPreview()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition-colors">
+                                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                                Lihat Lembar Pleno
+                            </button>
+                            <button type="button" id="btnAddNotulen" onclick="openModal('modalNotulen')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#881337] hover:bg-[#700F2D] rounded-lg transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                Catat Notulen Usulan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Alur Ringkas Notulen -> Lembar Pleno -> Pleno (Flat Summary Bar) -->
+                    <div class="bg-white px-5 py-3.5 rounded-xl border border-slate-200/90 flex flex-wrap items-center gap-4 text-xs">
+                        <span class="text-slate-600">1. Catatan Notulen (Usulan Siapa): <strong id="stepCountNotulen" class="font-mono text-slate-900">0</strong></span>
+                        <span class="text-slate-300">|</span>
+                        <span class="text-slate-600">2. Himpunan Lembar Pleno: <strong id="stepCountLembar" class="font-mono text-amber-800">0</strong></span>
+                        <span class="text-slate-300">|</span>
+                        <span class="text-slate-600">3. Masuk Keputusan Pleno: <strong id="stepCountPleno" class="font-mono text-emerald-700">0</strong></span>
+                    </div>
+
+                    <div id="notulenListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </section>
+
+                <!-- 6. DIMENSI 3 (TAHAP 3): KEPUTUSAN PLENO & INSTRUKSI PIMPINAN -->
+                <section id="tab-pleno" class="tab-panel hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                        <div>
+                            <h2 class="font-bold text-slate-900">Register Keputusan Rapat Pleno &amp; Instruksi Pimpinan</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Menampilkan sumber usulan notulen, pelaksana tugas (User), tenggat, generator Berita Acara, serta unggah bukti.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filterStatusPleno" aria-label="Filter status keputusan pleno" onchange="renderPleno()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-700">
+                                <option value="ALL">Semua Status</option>
+                                <option value="BELUM SELESAI">BELUM SELESAI</option>
+                                <option value="PROSES">PROSES</option>
+                                <option value="SELESAI">SELESAI</option>
+                            </select>
+                            <button type="button" onclick="openBeritaAcaraPleno()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                Pratinjau Berita Acara
+                            </button>
+                            <button type="button" onclick="printOfficialReport('REKAPITULASI KEPUTUSAN RAPAT PLENO & INSTRUKSI PIMPINAN')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                Cetak Register
+                            </button>
+                            <button type="button" id="btnAddPleno" onclick="openPlenoModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#881337] hover:bg-[#700F2D] rounded-lg transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                Tetapkan Pleno
+                            </button>
+                        </div>
+                    </div>
+                    <div id="plenoCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </section>
+
+                <!-- 7. MANAJEMEN PENGGUNA (MASTER / 1 ADMIN AKTIF / USER) -->
                 <section id="tab-users" class="tab-panel hidden space-y-4">
                     <div class="bg-white p-5 rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="font-bold text-slate-900">Manajemen Pengguna & Hak Akses Pegawai</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Pengelolaan akun pimpinan, koordinator divisi, staf PIC, dan operator sekretariat.</p>
+                            <h2 class="font-bold text-slate-900">Manajemen Pengguna &amp; Hak Akses (Master / Admin / User)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Sesuai tata kelola baru: tanpa sekat divisi dan dibatasi <strong>hanya 1 akun Administrator (Admin) aktif</strong> sekaligus berperan sebagai notulen.</p>
                         </div>
-                        <button onclick="openModal('modalUser')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#881337] hover:bg-[#700F2D] rounded-lg transition-colors">
+                        <button type="button" id="btnAddUser" onclick="openModal('modalUser')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#881337] hover:bg-[#700F2D] rounded-lg transition-colors shrink-0">
                             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                             Tambah Pegawai / Akun
                         </button>
@@ -559,7 +560,7 @@
                                         <th class="py-3 px-4">NIP / Nama Lengkap</th>
                                         <th class="py-3 px-4">Jabatan</th>
                                         <th class="py-3 px-4">Email Kedinasan</th>
-                                        <th class="py-3 px-4">Peran & Divisi</th>
+                                        <th class="py-3 px-4">Peran</th>
                                         <th class="py-3 px-4">Status</th>
                                         <th class="py-3 px-4 text-center">Tindakan</th>
                                     </tr>
@@ -573,7 +574,7 @@
                 <!-- 8. PORTAL APLIKASI INTERNAL & BACKUP/RESTORE JSON -->
                 <section id="tab-tautan" class="tab-panel hidden space-y-6">
                     <div>
-                        <h2 class="font-bold text-slate-900">Direktori Layanan & Aplikasi Internal Bawaslu</h2>
+                        <h2 class="font-bold text-slate-900">Direktori Layanan &amp; Aplikasi Internal Bawaslu</h2>
                         <p class="text-xs text-slate-500 mt-0.5">Tautan cepat menuju sistem informasi pengawasan, penanganan pelanggaran, sengketa, dan kesekretariatan.</p>
                     </div>
 
@@ -584,7 +585,7 @@
                             </div>
                             <div>
                                 <h3 class="font-bold text-xs text-slate-900">SIPS Bawaslu RI</h3>
-                                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Sistem Informasi Penyelesaian Sengketa Proses Pemilu & Pemilihan.</p>
+                                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Sistem Informasi Penyelesaian Sengketa Proses Pemilu &amp; Pemilihan.</p>
                             </div>
                         </button>
 
@@ -594,7 +595,7 @@
                             </div>
                             <div>
                                 <h3 class="font-bold text-xs text-slate-900">SigapLapor</h3>
-                                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Sistem Informasi Penanganan Pelanggaran & Laporan Masyarakat.</p>
+                                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Sistem Informasi Penanganan Pelanggaran &amp; Laporan Masyarakat.</p>
                             </div>
                         </button>
 
@@ -612,11 +613,11 @@
                     <!-- BACKUP & RESTORE MANDIRI -->
                     <div class="bg-white p-6 rounded-xl border border-slate-200/90 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <h2 class="font-bold text-slate-900">Pencadangan & Pemulihan Data Sistem (.JSON)</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Unduh salinan lengkap seluruh database lokal (RENJA, Aspirasi, Keputusan Pleno, Revisi POK, dan Pengguna) untuk arsip aman.</p>
+                            <h2 class="font-bold text-slate-900">Pencadangan &amp; Pemulihan Data Sistem (.JSON)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Unduh salinan lengkap database lokal (Program Kerja, RENJA, Notulen &amp; Lembar Pleno, Keputusan Pleno, Revisi POK, dan Pengguna).</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <button onclick="downloadJsonBackup()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+                            <button type="button" onclick="downloadJsonBackup()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
                                 <i data-lucide="download-cloud" class="w-4 h-4 text-amber-400"></i>
                                 Unduh Backup (.JSON)
                             </button>
@@ -629,34 +630,7 @@
                     </div>
                 </section>
 
-                <!-- 9. AUDIT TRAIL & LOG EMAIL -->
-                <section id="tab-logs" class="tab-panel hidden space-y-4">
-                    <div class="bg-white p-6 rounded-xl border border-slate-200/90">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                            <div>
-                                <h2 class="font-bold text-slate-900">Log Aktivitas & Riwayat Notifikasi Email</h2>
-                                <p class="text-xs text-slate-500">Rekam jejak pengiriman notifikasi email otomatis & eskalasi pimpinan (Kanal resmi: Email SMTP).</p>
-                            </div>
-                            <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">SMTP Gateway: Aktif</span>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs">
-                                <thead>
-                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
-                                        <th class="py-2.5 px-4">Timestamp</th>
-                                        <th class="py-2.5 px-4">Pemicu / Aktivitas</th>
-                                        <th class="py-2.5 px-4">Alamat Tujuan / Aktor</th>
-                                        <th class="py-2.5 px-4">Referensi</th>
-                                        <th class="py-2.5 px-4">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="logsTableBody" class="divide-y divide-slate-100"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- BLOK TANDA TANGAN PENGESAHAN & QR VERIFIKASI (HANYA TAMPIL SAAT PRINT) -->
+                <!-- BLOK TANDA TANGAN PENGESAHAN & QR VERIFIKASI (HANYA SAAT PRINT) -->
                 <div class="print-only mt-8 pt-6 border-t border-slate-300">
                     <div class="grid grid-cols-12 gap-6 items-end text-xs">
                         <div class="col-span-4 text-center">
@@ -672,7 +646,7 @@
                         </div>
                         <div class="col-span-4 text-center">
                             <p id="printDateSign">Bojonegoro, .............................. 2026</p>
-                            <p class="font-bold uppercase">Kepala Sekretariat / PPK</p>
+                            <p class="font-bold uppercase">Administrator / Sekretariat</p>
                             <div class="h-20"></div>
                             <p class="font-bold underline">( .................................................... )</p>
                         </div>
@@ -683,318 +657,110 @@
         </div>
     </div>
 
-    <!-- MODAL TUANG PEMIKIRAN / POJOK ASPIRASI -->
-    <div id="modalAspirasi" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <!-- ======================================================================
+         MODALS (ARIA DIALOG + EXPLICIT LABEL ASSOCIATION)
+         ====================================================================== -->
+
+    <!-- MODAL PROGRAM KERJA (DIMENSI 1) -->
+    <div id="modalProgram" role="dialog" aria-modal="true" aria-labelledby="modalProgramTitle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="font-bold text-sm text-slate-900">Tuangkan Pemikiran, Evaluasi, atau Usulan Pleno</h3>
-                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalAspirasi')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <h3 id="modalProgramTitle" class="font-bold text-sm text-slate-900">Tambah Program Kerja Kelembagaan</h3>
+                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalProgram')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <form onsubmit="saveAspirasi(event)" class="space-y-3.5 text-xs">
+            <form onsubmit="saveProgram(event)" class="space-y-3.5 text-xs">
+                <input type="hidden" id="progEditId">
+                <div>
+                    <label for="progNama" class="block font-semibold text-slate-700 mb-1">Nama Program Kerja *</label>
+                    <input type="text" id="progNama" required placeholder="Contoh: Pengawasan Pemutakhiran Data Pemilih..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Nama Pengusul *</label>
-                        <input type="text" id="aspPengusul" required placeholder="Nama Pegawai / Pejabat" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                        <label for="progPj" class="block font-semibold text-slate-700 mb-1">Penanggung Jawab Pimpinan *</label>
+                        <input type="text" id="progPj" required value="Pimpinan Bawaslu Bojonegoro" class="w-full border border-slate-300 rounded-lg px-3 py-2">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Unit / Divisi *</label>
-                        <select id="aspDivisi" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-                            <option value="Pencegahan & Parmas">Pencegahan & Parmas</option>
-                            <option value="Penanganan Pelanggaran">Penanganan Pelanggaran</option>
-                            <option value="SDMO & Diklat">SDMO & Diklat</option>
-                            <option value="Hukum & Penyelesaian Sengketa">Hukum & Sengketa</option>
-                            <option value="Sekretariat">Sekretariat</option>
+                        <label for="progStatus" class="block font-semibold text-slate-700 mb-1">Status Program *</label>
+                        <select id="progStatus" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                            <option value="PERENCANAAN">PERENCANAAN</option>
+                            <option value="BERJALAN" selected>BERJALAN</option>
+                            <option value="TERCAPAI">TERCAPAI</option>
+                            <option value="PERLU ATENSI">PERLU ATENSI</option>
                         </select>
                     </div>
                 </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Kategori Usulan *</label>
-                    <select id="aspKategori" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-                        <option value="Pergeseran Anggaran">Usulan Pergeseran Anggaran / Revisi POK</option>
-                        <option value="Kendala Lapangan">Kendala Pelaksanaan Lapangan</option>
-                        <option value="Perbaikan Teknis">Saran Perbaikan Teknis & Administrasi</option>
-                        <option value="Inovasi Pengawasan">Inovasi & Strategi Pengawasan</option>
-                    </select>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label for="progTarget" class="block font-semibold text-slate-700 mb-1">Target Output Utama *</label>
+                        <input type="text" id="progTarget" required placeholder="Contoh: 100% Kecamatan Tersupervisi" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label for="progCapaian" class="block font-semibold text-slate-700 mb-1">Capaian (%) *</label>
+                        <input type="number" id="progCapaian" required min="0" max="100" value="0" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Judul Pokok Pemikiran / Usulan *</label>
-                    <input type="text" id="aspJudul" required placeholder="Contoh: Optimalisasi sisa anggaran rapat untuk supervisi kecamatan..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Uraian Permasalahan / Latar Belakang *</label>
-                    <textarea id="aspUraian" required rows="2" placeholder="Jelaskan kondisi di lapangan atau alasan perlunya pembahasan..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Rekomendasi Solusi yang Diusulkan *</label>
-                    <textarea id="aspSolusi" required rows="2" placeholder="Tuliskan usulan konkret untuk diputuskan dalam rapat pleno..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+                    <label for="progKet" class="block font-semibold text-slate-700 mb-1">Catatan Kontrol</label>
+                    <textarea id="progKet" rows="2" placeholder="Keterangan ringkas progres atau kendala strategis..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
                 </div>
                 <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('modalAspirasi')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#881337] hover:bg-[#700F2D] text-white font-semibold transition-colors">Kirim Pemikiran</button>
+                    <button type="button" onclick="closeModal('modalProgram')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#881337] hover:bg-[#700F2D] text-white font-semibold">Simpan Program</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL RANGKUMAN MATRIKS DIM BAHAN PLENO -->
-    <div id="modalDimPleno" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
-                <div>
-                    <h3 class="font-bold text-sm text-slate-900">Rangkuman Daftar Inventarisasi Masalah (DIM) & Usulan Jajaran</h3>
-                    <p class="text-[11px] text-slate-500">Rekapitulasi otomatis seluruh pemikiran staf & divisi sebagai bahan pengambilan keputusan rapat pleno</p>
-                </div>
-                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalDimPleno')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div id="dimPlenoContent" class="flex-1 overflow-y-auto space-y-3 text-xs"></div>
-        </div>
-    </div>
-
-    <!-- MODAL REVISI PAGU / PERGESERAN POK -->
-    <div id="modalRevisiPagu" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <!-- MODAL TAMBAH KEGIATAN RENJA -->
+    <div id="modalRenja" role="dialog" aria-modal="true" aria-labelledby="modalRenjaTitle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="font-bold text-sm text-slate-900">Catat Revisi Pagu / Pergeseran POK</h3>
-                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalRevisiPagu')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <form onsubmit="submitRevisiPagu(event)" class="space-y-3.5 text-xs">
-                <input type="hidden" id="revRenjaId">
-                <div class="pb-3 border-b border-slate-200">
-                    <p id="revRenjaNama" class="font-semibold text-slate-900"></p>
-                    <p id="revPaguSekarang" class="font-mono text-[11px] text-slate-600 mt-1"></p>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Nomor Pengesahan Revisi POK *</label>
-                        <input type="text" id="revNomor" required placeholder="POK-REV-02/2026" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Pagu Baru Setelah Revisi (Rp) *</label>
-                        <input type="number" id="revPaguBaru" required min="0" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
-                    </div>
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Dasar Pertimbangan Pergeseran Anggaran *</label>
-                    <textarea id="revKeterangan" required rows="2" placeholder="Contoh: Pergeseran efisiensi belanja rapat ke perjalanan dinas supervisi berdasarkan hasil pleno." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
-                </div>
-                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('modalRevisiPagu')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Simpan Revisi POK</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL BERITA ACARA RAPAT PLENO OTOMATIS -->
-    <div id="modalBeritaAcara" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
-                <div>
-                    <h3 class="font-bold text-sm text-slate-900">Draf Resmi Berita Acara Rapat Pleno</h3>
-                    <p class="text-[11px] text-slate-500">Terisi otomatis dari register keputusan rapat pleno Bawaslu Kabupaten Bojonegoro</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="downloadBeritaAcaraDoc()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh .DOC
-                    </button>
-                    <button type="button" aria-label="Tutup modal" onclick="closeModal('modalBeritaAcara')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-            <div id="beritaAcaraContent" class="flex-1 overflow-y-auto pt-2 text-xs leading-relaxed text-slate-900 space-y-4"></div>
-        </div>
-    </div>
-
-    <!-- MODAL TAMBAH PENGGUNA BARU (ADMIN) -->
-    <div id="modalUser" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="font-bold text-sm text-slate-900">Tambah Akun Pegawai / Pejabat</h3>
-                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalUser')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <form onsubmit="saveUser(event)" class="space-y-3.5 text-xs">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">NIP / Nomor Pegawai</label>
-                        <input type="text" id="userNip" placeholder="199001012020121001" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
-                        <input type="text" id="userNama" required placeholder="Nama Lengkap, S.H." class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Jabatan *</label>
-                        <input type="text" id="userJabatan" required placeholder="Analis Hukum / Staf Sekretariat" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Email Kedinasan *</label>
-                        <input type="email" id="userEmail" required placeholder="nama@bojonegoro.bawaslu.go.id" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Peran Sistem *</label>
-                        <select id="userRole" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-                            <option value="PIC">PIC / Staf Pelaksana</option>
-                            <option value="Kordiv">Koordinator Divisi (Kordiv)</option>
-                            <option value="Operator">Operator Data RENJA</option>
-                            <option value="Pimpinan">Pimpinan Bawaslu</option>
-                            <option value="Admin">Administrator Sistem</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Unit / Divisi *</label>
-                        <select id="userDivisi" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-                            <option value="Pencegahan & Parmas">Pencegahan & Parmas</option>
-                            <option value="Penanganan Pelanggaran">Penanganan Pelanggaran</option>
-                            <option value="SDMO & Diklat">SDMO & Diklat</option>
-                            <option value="Hukum & Penyelesaian Sengketa">Hukum & Sengketa</option>
-                            <option value="Sekretariat">Sekretariat</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('modalUser')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-semibold">Simpan Akun</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL PRATINJAU DOKUMEN BUKTI (PDF / GAMBAR) -->
-    <div id="modalPreviewDoc" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-xl max-w-3xl w-full p-5 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
-                <div>
-                    <h3 id="previewDocTitle" class="font-bold text-sm text-slate-900">Pratinjau Dokumen Lampiran</h3>
-                    <p id="previewDocSubtitle" class="text-[11px] text-slate-500"></p>
-                </div>
-                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalPreviewDoc')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div id="previewDocBody" class="flex-1 overflow-auto bg-slate-50 min-h-[380px] flex items-center justify-center p-3 border-t border-slate-200"></div>
-        </div>
-    </div>
-
-    <!-- MODAL PENYELESAIAN TINDAK LANJUT PLENO + UNGGAH BUKTI -->
-    <div id="modalCompletePleno" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="font-bold text-sm text-slate-900">Unggah Bukti & Selesaikan Tindak Lanjut Pleno</h3>
-                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalCompletePleno')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <form onsubmit="submitCompletePleno(event)" class="space-y-3.5 text-xs">
-                <input type="hidden" id="completePlenoId">
-                <div class="pb-3 border-b border-slate-200">
-                    <p class="text-[11px] text-slate-500">Nomor Register Pleno:</p>
-                    <p id="completePlenoLabel" class="font-semibold text-slate-900 mt-0.5"></p>
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Catatan / Ringkasan Hasil Tindak Lanjut *</label>
-                    <textarea id="completePlenoCatatan" required rows="2" placeholder="Contoh: Laporan hasil pengawasan telah dikirim melalui E-Office nomor 114/PM.00.02/K.JI-03/11/2026." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Unggah Dokumen Bukti (PDF / JPG / PNG) *</label>
-                    <input type="file" id="completePlenoFile" accept=".pdf,.jpg,.jpeg,.png" required class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 border border-slate-300 rounded-lg p-1.5">
-                </div>
-                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('modalCompletePleno')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Simpan & Tandai Selesai</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL IMPOR EXCEL -->
-    <div id="modalImport" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="font-bold text-sm text-slate-900">Impor Spreadsheet RENJA (.XLSX / .CSV)</h3>
-                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalImport')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <div class="space-y-4 text-xs">
-                <div class="pb-3 border-b border-slate-200 text-slate-600 space-y-1.5">
-                    <p class="font-semibold text-slate-800">Standar Pemetaan Kolom Spreadsheet:</p>
-                    <p class="text-[11px] leading-relaxed">Sistem membaca kolom <code>Kode</code>, <code>Nama Kegiatan</code>, <code>Divisi</code>, <code>Kelompok</code>, <code>Tipe</code>, <code>Tanggal</code>, <code>Pagu</code>, <code>Serapan</code>, <code>Tahap</code>, dan <code>Status</code>.</p>
-                    <button onclick="downloadTemplateExcel()" class="mt-1 inline-flex items-center gap-1.5 text-rose-800 hover:text-rose-950 font-semibold">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Format Template RENJA (.xlsx)
-                    </button>
-                </div>
-
-                <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
-                    <i data-lucide="file-spreadsheet" class="w-7 h-7 text-slate-500 mb-2"></i>
-                    <span class="font-semibold text-slate-700">Pilih berkas spreadsheet dari komputer</span>
-                    <span class="text-[11px] text-slate-400 mt-0.5">Mendukung format .xlsx, .xls, dan .csv</span>
-                    <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelUpload(event)" class="hidden">
-                </label>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL TAMBAH KEGIATAN -->
-    <div id="modalRenja" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="font-bold text-sm text-slate-900">Tambah Pos Kegiatan RENJA</h3>
+                <h3 id="modalRenjaTitle" class="font-bold text-sm text-slate-900">Tambah Pos Kegiatan RENJA</h3>
                 <button type="button" aria-label="Tutup modal" onclick="closeModal('modalRenja')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form id="formRenja" onsubmit="saveRenja(event)" class="space-y-3.5 text-xs">
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Uraian / Nama Kegiatan *</label>
+                    <label for="inputProgramId" class="block font-semibold text-slate-700 mb-1">Kaitkan ke Program Kerja (Opsional)</label>
+                    <select id="inputProgramId" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white"></select>
+                </div>
+                <div>
+                    <label for="inputNama" class="block font-semibold text-slate-700 mb-1">Uraian / Nama Kegiatan *</label>
                     <input type="text" id="inputNama" required placeholder="Contoh: Rapat Koordinasi Pengawasan..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Divisi Pelaksana *</label>
-                        <select id="inputDivisi" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-                            <option value="SDMO & Diklat">SDMO & Diklat</option>
-                            <option value="Pencegahan & Parmas">Pencegahan & Parmas</option>
-                            <option value="Penanganan Pelanggaran">Penanganan Pelanggaran</option>
-                            <option value="Hukum & Penyelesaian Sengketa">Hukum & Sengketa</option>
-                            <option value="Sekretariat">Sekretariat</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Kelompok Anggaran *</label>
+                        <label for="inputKelompok" class="block font-semibold text-slate-700 mb-1">Kelompok Anggaran *</label>
                         <select id="inputKelompok" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
                             <option value="Non-Operasional">Anggaran Non-Operasional</option>
                             <option value="Operasional">Anggaran Operasional</option>
                         </select>
                     </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Tipe Kegiatan *</label>
+                        <label for="inputTipe" class="block font-semibold text-slate-700 mb-1">Tipe Kegiatan *</label>
                         <select id="inputTipe" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
                             <option value="Rapat Biasa">Rapat Biasa</option>
                             <option value="Perjalanan Dinas">Perjalanan Dinas</option>
                             <option value="Operasional Rutin">Operasional Rutin</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan</label>
-                        <input type="date" id="inputTanggal" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    </div>
+                </div>
+                <div>
+                    <label for="inputTanggal" class="block font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan</label>
+                    <input type="date" id="inputTanggal" class="w-full border border-slate-300 rounded-lg px-3 py-2">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Pagu (Rp) *</label>
+                        <label for="inputPagu" class="block font-semibold text-slate-700 mb-1">Pagu (Rp) *</label>
                         <input type="number" id="inputPagu" required min="0" value="15000000" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Serapan (Rp) *</label>
+                        <label for="inputSerapan" class="block font-semibold text-slate-700 mb-1">Serapan (Rp) *</label>
                         <input type="number" id="inputSerapan" required min="0" value="0" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Tahap Pencairan Keuangan *</label>
+                        <label for="inputTahap" class="block font-semibold text-slate-700 mb-1">Tahap Pencairan Keuangan *</label>
                         <select id="inputTahap" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
                             <option value="Belum Diajukan">Belum Diajukan</option>
                             <option value="Pengajuan SPJ">Pengajuan SPJ</option>
@@ -1004,7 +770,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Status Kegiatan *</label>
+                        <label for="inputStatus" class="block font-semibold text-slate-700 mb-1">Status Kegiatan *</label>
                         <select id="inputStatus" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
                             <option value="BELUM TERLAKSANA">BELUM TERLAKSANA</option>
                             <option value="BERJALAN">BERJALAN</option>
@@ -1022,14 +788,14 @@
         </div>
     </div>
 
-    <!-- MODAL PENGAJUAN PERUBAHAN + OVER-BUDGET GUARD + LAMPIRAN SPJ -->
-    <div id="modalEditApproval" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <!-- MODAL KONTROL REALISASI & TERTIB ANGGARAN -->
+    <div id="modalRealisasi" role="dialog" aria-modal="true" aria-labelledby="modalRealisasiTitle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="font-bold text-sm text-slate-900">Pembaruan Realisasi & Progres SPJ/SP2D</h3>
-                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalEditApproval')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <h3 id="modalRealisasiTitle" class="font-bold text-sm text-slate-900">Kontrol Realisasi &amp; Tahap Tertib Anggaran</h3>
+                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalRealisasi')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <form onsubmit="submitChangeRequest(event)" class="space-y-3.5 text-xs">
+            <form onsubmit="submitRealisasi(event)" class="space-y-3.5 text-xs">
                 <input type="hidden" id="editRenjaId">
                 <input type="hidden" id="editRenjaPagu">
                 <div class="pb-3 border-b border-slate-200 flex items-center justify-between gap-2">
@@ -1044,11 +810,11 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Nominal Serapan Baru (Rp) *</label>
+                        <label for="editSerapanBaru" class="block font-semibold text-slate-700 mb-1">Nominal Serapan (Rp) *</label>
                         <input type="number" id="editSerapanBaru" required min="0" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Tahap Administrasi Keuangan *</label>
+                        <label for="editTahapBaru" class="block font-semibold text-slate-700 mb-1">Tahap Administrasi Keuangan *</label>
                         <select id="editTahapBaru" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
                             <option value="Belum Diajukan">Belum Diajukan</option>
                             <option value="Pengajuan SPJ">Pengajuan SPJ</option>
@@ -1059,7 +825,7 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Status Pelaksanaan Kegiatan *</label>
+                    <label for="editStatusBaru" class="block font-semibold text-slate-700 mb-1">Status Pelaksanaan Kegiatan *</label>
                     <select id="editStatusBaru" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
                         <option value="BERJALAN">BERJALAN</option>
                         <option value="TERLAKSANA DAN TERSERAP">TERLAKSANA DAN TERSERAP</option>
@@ -1068,68 +834,299 @@
                         <option value="POTENSI GESER">POTENSI GESER</option>
                     </select>
                 </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Keterangan / Nomor SPM / Dasar Perubahan *</label>
-                    <textarea id="editAlasan" required rows="2" placeholder="Tuliskan nomor SPM/kuitansi SPJ atau alasan perubahan..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Lampiran Dokumen Bukti SPJ (PDF / JPG / PNG)</label>
-                    <input type="file" id="editSpjFile" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 border border-slate-300 rounded-lg p-1.5">
-                </div>
                 <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('modalEditApproval')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-semibold">Kirim Pembaruan</button>
+                    <button type="button" onclick="closeModal('modalRealisasi')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#881337] hover:bg-[#700F2D] text-white font-semibold">Simpan Kontrol</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL KEPUTUSAN PLENO -->
-    <div id="modalPleno" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <!-- MODAL REVISI PAGU / PERGESERAN POK -->
+    <div id="modalRevisiPagu" role="dialog" aria-modal="true" aria-labelledby="modalRevisiPaguTitle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="font-bold text-sm text-slate-900">Catat Butir Keputusan Rapat Pleno</h3>
+                <h3 id="modalRevisiPaguTitle" class="font-bold text-sm text-slate-900">Catat Revisi Pagu / Pergeseran POK</h3>
+                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalRevisiPagu')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="submitRevisiPagu(event)" class="space-y-3.5 text-xs">
+                <input type="hidden" id="revRenjaId">
+                <div class="pb-3 border-b border-slate-200">
+                    <p id="revRenjaNama" class="font-semibold text-slate-900"></p>
+                    <p id="revPaguSekarang" class="font-mono text-[11px] text-slate-600 mt-1"></p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="revNomor" class="block font-semibold text-slate-700 mb-1">Nomor Pengesahan Revisi POK *</label>
+                        <input type="text" id="revNomor" required placeholder="POK-REV-02/2026" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label for="revPaguBaru" class="block font-semibold text-slate-700 mb-1">Pagu Baru Setelah Revisi (Rp) *</label>
+                        <input type="number" id="revPaguBaru" required min="0" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div>
+                    <label for="revKeterangan" class="block font-semibold text-slate-700 mb-1">Dasar Pertimbangan Pergeseran Anggaran *</label>
+                    <textarea id="revKeterangan" required rows="2" placeholder="Contoh: Pergeseran efisiensi belanja rapat ke perjalanan dinas supervisi berdasarkan hasil pleno." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modalRevisiPagu')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Simpan Revisi POK</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CATAT NOTULEN -> LEMBAR PLENO -->
+    <div id="modalNotulen" role="dialog" aria-modal="true" aria-labelledby="modalNotulenTitle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div>
+                    <h3 id="modalNotulenTitle" class="font-bold text-sm text-slate-900">Catatan Notulen ke Lembar Pleno</h3>
+                    <p class="text-[11px] text-slate-500">Notulen mencatat ini usulan siapa, lalu menghimpunnya ke Lembar Pleno.</p>
+                </div>
+                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalNotulen')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="saveNotulen(event)" class="space-y-3.5 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="ntlPengusul" class="block font-semibold text-slate-700 mb-1">Usulan Dari Siapa (Pengusul) *</label>
+                        <input type="text" id="ntlPengusul" required placeholder="Contoh: Ketua Bawaslu / Anggota" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label for="ntlJabatan" class="block font-semibold text-slate-700 mb-1">Jabatan / Unsur Pengusul *</label>
+                        <input type="text" id="ntlJabatan" required value="Pimpinan Bawaslu" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="ntlNomorLembar" class="block font-semibold text-slate-700 mb-1">Nomor Lembar Pleno *</label>
+                        <input type="text" id="ntlNomorLembar" required value="Lembar Pleno #43/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label for="ntlStatus" class="block font-semibold text-slate-700 mb-1">Status Awal *</label>
+                        <select id="ntlStatus" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                            <option value="TERHIMPUN LEMBAR PLENO">Langsung Himpun ke Lembar Pleno</option>
+                            <option value="DICATAT NOTULEN">Simpan sebagai Catatan Notulen</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="ntlPokok" class="block font-semibold text-slate-700 mb-1">Pokok Bahasan / Usulan *</label>
+                    <input type="text" id="ntlPokok" required placeholder="Contoh: Penjadwalan ulang supervisi kecamatan..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label for="ntlCatatan" class="block font-semibold text-slate-700 mb-1">Catatan Pembahasan Notulen *</label>
+                    <textarea id="ntlCatatan" required rows="3" placeholder="Ringkasan pembahasan rapat yang dicatat notulen untuk dibawa ke pleno..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modalNotulen')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-semibold">Simpan Catatan Notulen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PRATINJAU LEMBAR PLENO TERPADU -->
+    <div id="modalLembarPlenoPreview" role="dialog" aria-modal="true" aria-labelledby="modalLembarPlenoTitle" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+                <div>
+                    <h3 id="modalLembarPlenoTitle" class="font-bold text-sm text-slate-900">Lembar Pleno Terpadu (Himpunan Catatan Notulen)</h3>
+                    <p class="text-[11px] text-slate-500">Seluruh catatan notulen beserta identitas pengusulnya dijadikan satu untuk diputuskan dalam rapat pleno.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="downloadLembarPlenoDoc()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh .DOC
+                    </button>
+                    <button type="button" aria-label="Tutup modal" onclick="closeModal('modalLembarPlenoPreview')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+            <div id="lembarPlenoContent" class="flex-1 overflow-y-auto space-y-3 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- MODAL KEPUTUSAN PLENO / INSTRUKSI PIMPINAN -->
+    <div id="modalPleno" role="dialog" aria-modal="true" aria-labelledby="modalPlenoTitle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 id="modalPlenoTitle" class="font-bold text-sm text-slate-900">Masukkan ke Keputusan Pleno &amp; Instruksi Pimpinan</h3>
                 <button type="button" aria-label="Tutup modal" onclick="closeModal('modalPleno')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form onsubmit="savePleno(event)" class="space-y-3.5 text-xs">
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Nomor / Agenda Sidang Pleno *</label>
-                    <input type="text" id="plenoSidang" required value="Pleno Rutin Mingguan #43/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <input type="hidden" id="plenoSourceNotulenId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="plenoSidang" class="block font-semibold text-slate-700 mb-1">Nomor Sidang Pleno *</label>
+                        <input type="text" id="plenoSidang" required value="Pleno Rutin #43/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label for="plenoAsalUsulan" class="block font-semibold text-slate-700 mb-1">Asal Usulan (Dari Notulen) *</label>
+                        <input type="text" id="plenoAsalUsulan" required value="Arahan Langsung Pimpinan" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Isi Keputusan / Arahan Tindak Lanjut *</label>
-                    <textarea id="plenoIsi" required rows="3" placeholder="Uraikan keputusan rapat pleno yang harus ditindaklanjuti..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+                    <label for="plenoIsi" class="block font-semibold text-slate-700 mb-1">Isi Keputusan Pleno / Instruksi untuk Staf *</label>
+                    <textarea id="plenoIsi" required rows="3" placeholder="Uraikan keputusan resmi pleno yang wajib dikerjakan staf..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">PIC Penanggung Jawab *</label>
-                        <input type="text" id="plenoPic" required placeholder="Nama Pejabat / Staf" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                        <label for="plenoPelaksana" class="block font-semibold text-slate-700 mb-1">Pelaksana Tugas (User) *</label>
+                        <select id="plenoPelaksana" required class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white"></select>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Email Penerima Notifikasi *</label>
-                        <input type="email" id="plenoEmail" required placeholder="nama@bojonegoro.bawaslu.go.id" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Divisi Terkait *</label>
-                        <select id="plenoDivisi" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-                            <option value="SDMO & Diklat">SDMO & Diklat</option>
-                            <option value="Pencegahan & Parmas">Pencegahan & Parmas</option>
-                            <option value="Penanganan Pelanggaran">Penanganan Pelanggaran</option>
-                            <option value="Hukum & Penyelesaian Sengketa">Hukum & Sengketa</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Batas Waktu (Tenggat) *</label>
+                        <label for="plenoDeadline" class="block font-semibold text-slate-700 mb-1">Batas Waktu (Tenggat) *</label>
                         <input type="date" id="plenoDeadline" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
                     </div>
                 </div>
                 <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
                     <button type="button" onclick="closeModal('modalPleno')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-semibold">Simpan & Kirim Email Penugasan</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#881337] hover:bg-[#700F2D] text-white font-semibold">Masukkan ke Keputusan Pleno</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL BERITA ACARA RAPAT PLENO OTOMATIS -->
+    <div id="modalBeritaAcara" role="dialog" aria-modal="true" aria-labelledby="modalBeritaAcaraTitle" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+                <div>
+                    <h3 id="modalBeritaAcaraTitle" class="font-bold text-sm text-slate-900">Draf Resmi Berita Acara Keputusan Pleno</h3>
+                    <p class="text-[11px] text-slate-500">Terisi otomatis dari register keputusan rapat pleno Bawaslu Kabupaten Bojonegoro</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="downloadBeritaAcaraDoc()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh .DOC
+                    </button>
+                    <button type="button" aria-label="Tutup modal" onclick="closeModal('modalBeritaAcara')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="beritaAcaraContent" class="flex-1 overflow-y-auto pt-2 text-xs leading-relaxed text-slate-900 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- MODAL PENYELESAIAN TINDAK LANJUT PLENO + UNGGAH BUKTI -->
+    <div id="modalCompletePleno" role="dialog" aria-modal="true" aria-labelledby="modalCompletePlenoTitle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 id="modalCompletePlenoTitle" class="font-bold text-sm text-slate-900">Laporan Pelaksanaan Instruksi Pleno</h3>
+                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalCompletePleno')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="submitCompletePleno(event)" class="space-y-3.5 text-xs">
+                <input type="hidden" id="completePlenoId">
+                <div class="pb-3 border-b border-slate-200">
+                    <p class="text-[11px] text-slate-500">Nomor Register Pleno:</p>
+                    <p id="completePlenoLabel" class="font-semibold text-slate-900 mt-0.5"></p>
+                </div>
+                <div>
+                    <label for="completePlenoStatus" class="block font-semibold text-slate-700 mb-1">Status Pelaksanaan *</label>
+                    <select id="completePlenoStatus" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                        <option value="PROSES">Sedang Dalam Proses (PROSES)</option>
+                        <option value="SELESAI" selected>Tuntas Dilaksanakan (SELESAI)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="completePlenoCatatan" class="block font-semibold text-slate-700 mb-1">Catatan / Ringkasan Hasil Pelaksanaan *</label>
+                    <textarea id="completePlenoCatatan" required rows="2" placeholder="Contoh: Laporan hasil pengawasan telah dikirim melalui E-Office." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+                </div>
+                <div>
+                    <label for="completePlenoFile" class="block font-semibold text-slate-700 mb-1">Unggah Dokumen Bukti (PDF / JPG / PNG)</label>
+                    <input type="file" id="completePlenoFile" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 border border-slate-300 rounded-lg p-1.5">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modalCompletePleno')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Simpan Laporan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH PENGGUNA BARU (3 PERAN — MAKSIMAL 1 ADMIN AKTIF) -->
+    <div id="modalUser" role="dialog" aria-modal="true" aria-labelledby="modalUserTitle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 id="modalUserTitle" class="font-bold text-sm text-slate-900">Tambah Akun Pegawai / Pejabat</h3>
+                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalUser')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="saveUser(event)" class="space-y-3.5 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="userNip" class="block font-semibold text-slate-700 mb-1">NIP / Nomor Pegawai</label>
+                        <input type="text" id="userNip" placeholder="199001012020121001" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label for="userNama" class="block font-semibold text-slate-700 mb-1">Nama Lengkap &amp; Gelar *</label>
+                        <input type="text" id="userNama" required placeholder="Nama Lengkap, S.H." class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="userJabatan" class="block font-semibold text-slate-700 mb-1">Jabatan *</label>
+                        <input type="text" id="userJabatan" required placeholder="Staf Pelaksana / Pimpinan" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label for="userEmail" class="block font-semibold text-slate-700 mb-1">Email Kedinasan *</label>
+                        <input type="email" id="userEmail" required placeholder="nama@bojonegoro.bawaslu.go.id" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div>
+                    <label for="userRole" class="block font-semibold text-slate-700 mb-1">Peran Sistem *</label>
+                    <select id="userRole" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                        <option value="User">User — Staf Pelaksana</option>
+                        <option value="Master">Master — Pimpinan Bawaslu</option>
+                        <option value="Admin">Admin — Administrator &amp; Notulen (Maks. 1 Aktif)</option>
+                    </select>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modalUser')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-semibold">Simpan Akun</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PRATINJAU DOKUMEN BUKTI (PDF / GAMBAR) -->
+    <div id="modalPreviewDoc" role="dialog" aria-modal="true" aria-labelledby="previewDocTitle" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-3xl w-full p-5 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
+                <div>
+                    <h3 id="previewDocTitle" class="font-bold text-sm text-slate-900">Pratinjau Dokumen Lampiran</h3>
+                    <p id="previewDocSubtitle" class="text-[11px] text-slate-500"></p>
+                </div>
+                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalPreviewDoc')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="previewDocBody" class="flex-1 overflow-auto bg-slate-50 min-h-[380px] flex items-center justify-center p-3 border-t border-slate-200"></div>
+        </div>
+    </div>
+
+    <!-- MODAL IMPOR EXCEL -->
+    <div id="modalImport" role="dialog" aria-modal="true" aria-labelledby="modalImportTitle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 id="modalImportTitle" class="font-bold text-sm text-slate-900">Impor Spreadsheet RENJA (.XLSX / .CSV)</h3>
+                <button type="button" aria-label="Tutup modal" onclick="closeModal('modalImport')" class="text-slate-400 hover:text-slate-700 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="space-y-4 text-xs">
+                <div class="pb-3 border-b border-slate-200 text-slate-600 space-y-1.5">
+                    <p class="font-semibold text-slate-800">Standar Pemetaan Kolom Spreadsheet:</p>
+                    <p class="text-[11px] leading-relaxed">Sistem membaca kolom <code>Kode</code>, <code>Program</code>, <code>Nama Kegiatan</code>, <code>Kelompok</code>, <code>Tipe</code>, <code>Tanggal</code>, <code>Pagu</code>, <code>Serapan</code>, <code>Tahap</code>, dan <code>Status</code>.</p>
+                    <button type="button" onclick="downloadTemplateExcel()" class="mt-1 inline-flex items-center gap-1.5 text-rose-800 hover:text-rose-950 font-semibold">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Format Template RENJA (.xlsx)
+                    </button>
+                </div>
+
+                <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                    <i data-lucide="file-spreadsheet" class="w-7 h-7 text-slate-500 mb-2"></i>
+                    <span class="font-semibold text-slate-700">Pilih berkas spreadsheet dari komputer</span>
+                    <span class="text-[11px] text-slate-400 mt-0.5">Mendukung format .xlsx, .xls, dan .csv</span>
+                    <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelUpload(event)" class="hidden">
+                </label>
+            </div>
         </div>
     </div>
 

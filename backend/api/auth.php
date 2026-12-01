@@ -28,10 +28,10 @@ if ($method === 'POST') {
     $password = $input['password'] ?? '';
 
     $stmt = $pdo->prepare("
-        SELECT u.*, d.nama_divisi 
-        FROM users u 
-        LEFT JOIN divisi d ON u.divisi_id = d.id 
-        WHERE u.email = :email AND u.is_active = 1 LIMIT 1
+        SELECT id, nip, nama_lengkap, jabatan, email, password_hash, role, is_active
+        FROM users
+        WHERE email = :email AND is_active = 1
+        LIMIT 1
     ");
     $stmt->execute([':email' => $email]);
     $user = $stmt->fetch();
@@ -49,9 +49,7 @@ if ($method === 'POST') {
         'nama_lengkap' => $user['nama_lengkap'],
         'jabatan' => $user['jabatan'],
         'email' => $user['email'],
-        'role' => $user['role'],
-        'divisi_id' => $user['divisi_id'],
-        'nama_divisi' => $user['nama_divisi'] ?? 'Lintas Divisi'
+        'role' => $user['role']
     ];
 
     $pdo->prepare("UPDATE users SET last_login = NOW() WHERE id = ?")->execute([$user['id']]);
