@@ -168,9 +168,14 @@ Kerjakan proyek secara **berurutan dalam 5 fase**. Dilarang melompat ke fase ber
 * **Fase 4 — Dimensi 3 (Pleno & Bukti Privat):** Alur Notulen -> Lembar Pleno -> Keputusan Pleno (khusus Master + `reopen`), unggah & streaming `lampiran_bukti` privat (`finfo`, UUID, 10 MB).
 * **Fase 5 — QR Publik, Backup/Restore `.ZIP`, & Kesiapan Shared Hosting:** `report_verifications`, `/verifikasi` anti-tampering + rate limit, `.DOC` dengan QR PNG *inline*, Backup/Restore `.ZIP` (konfirmasi Password + TOTP + proteksi Zip Slip/zip-bomb), serta uji penuh 8 Acceptance Criteria BRD.
 
+### Aturan Main Eksekusi per Sub-Prompt
+1. **Satu Chat Baru per Sub-Prompt:** Gunakan satu sesi chat baru untuk setiap sub-prompt (`1A`, `1B`, `1C`, dst.) agar konteks AI tetap fokus dan tidak tercemar histori error sesi lama. Di awal chat baru, cukup rujuk `AGENTS.md`, `docs/SPEC.md`, dan dokumen domain yang relevan.
+2. **Gerbang Hard-Stop (Tes & Build Wajib Hijau 100%):** Dilarang lanjut ke sub-prompt berikutnya jika ada satu pun tes masih merah atau build gagal.
+3. **Wajib `git commit` di Akhir Setiap Sub-Prompt:** Akhiri setiap sub-prompt yang sudah hijau dengan `git commit` atomik yang rapi (tanpa `push` tanpa izin) serta perbarui status checkpoint di `docs/SPEC.md`, agar rollback per sub-prompt mudah bila terjadi regresi.
+
 ### Gerbang Verifikasi Wajib di Setiap Sesi Coding
-Sebelum menyatakan sebuah tugas selesai, AI coding agent WAJIB:
+Sebelum menyatakan sebuah sub-prompt atau tugas selesai, AI coding agent WAJIB:
 1. Menulis Laravel Feature/Unit Test untuk jalur sukses (**positive path**) maupun jalur ditolak/serangan (**negative security/RBAC path**).
-2. Menjalankan `php artisan test` dan memastikan seluruh tes hijau (0 gagal).
-3. Menjalankan `vue-tsc --noEmit` dan `npm run build` serta memastikan tidak ada error kompilasi maupun referensi URL CDN eksternal di bundle output.
-4. Menyertakan ringkasan file yang diubah, migrasi baru (jika ada), dan hasil eksekusi tes.
+2. Menjalankan `php artisan test` dan memastikan seluruh tes hijau (`100%` lulus, 0 gagal).
+3. Menjalankan `npx vue-tsc --noEmit` (bila menyentuh TS/Vue) dan `npm run build`, serta memastikan build bebas error dan tidak ada referensi URL CDN eksternal di bundle output.
+4. Memperbarui checklist `docs/SPEC.md`, melakukan `git commit` bersih di branch kerja, serta melaporkan daftar file berubah, migrasi baru (jika ada), commit hash, dan hasil eksekusi tes.

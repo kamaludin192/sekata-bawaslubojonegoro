@@ -22,7 +22,18 @@
 
 ## 2. Papan Eksekusi Bertahap & Checklist Verifikasi (*Fase 1–5*)
 
-Aturan keras [AGENTS.md](../AGENTS.md): kerjakan berurutan; jangan melangkah ke fase berikutnya sebelum seluruh checklist kode dan test pada fase aktif lulus 100%.
+> **Aturan Main Eksekusi ([AGENTS.md](../AGENTS.md)):**
+> 1. **Satu chat baru per sub-prompt** (`1A`, `1B`, `1C`, dst.) agar konteks AI fokus dan bebas histori error lama.
+> 2. **Jangan lanjut ke sub-prompt berikutnya jika tes masih merah** — gerbang wajib: `php artisan test` lulus 100%, `npx vue-tsc --noEmit` (jika menyentuh TS/Vue), dan `npm run build` bebas error.
+> 3. **Wajib `git commit` di akhir setiap sub-prompt** sebagai titik *rollback* aman bila terjadi regresi.
+
+### Log Checkpoint Sub-Prompt (`feat/laravel-fase-1`)
+
+| Sub-Prompt | Ruang Lingkup | Status | Commit Titik Rollback |
+| :---: | :--- | :---: | :--- |
+| **1A** | Stack Inertia CSR + Vue 3 + Vite IBM Plex, struktur SOLID, `SekataServiceProvider`, SQLite PRAGMA + `BEGIN IMMEDIATE`, `SecurityHeadersMiddleware`, `sekata:check-sqlite`, `useApiClient.ts` | **Selesai** | `a1ca708` |
+| **1B** | 9 PHP 8.2 Backed Enums, migrasi inti (`users` + `idx_users_single_active_admin`, `sessions`, `tahun_anggarans`, `rpd_targets`, `audit_logs`), model murni (`AuditLog` *append-only*), DTO + Actions, CLI `bootstrap-master` & `reset-2fa` | **Selesai** | `a1ca708` |
+| **1C** | Auth tertutup (`/login`), rotasi sandi (`/password/change`), 2FA TOTP (`BaconQrRenderer` + `last_totp_step` anti-replay), RBAC Policies dasar, CRUD `TahunAnggaran` + `AuditLog` + manajemen sesi (`logout-others`) | **Berikutnya** *(Chat Baru)* | — |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
