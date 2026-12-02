@@ -73,6 +73,15 @@ class AuditLog extends Model
         return $query->where('action', $action);
     }
 
+    public function scopeOperationalOnly(Builder $query): Builder
+    {
+        return $query
+            ->where('action', 'not like', 'auth.%')
+            ->where('action', 'not like', 'security.%')
+            ->where('action', 'not like', 'system.%')
+            ->where('action', '!=', 'user.reset_security');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

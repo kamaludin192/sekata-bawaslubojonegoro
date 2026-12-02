@@ -10,6 +10,7 @@ use App\Data\Auth\BootstrapMasterResultData;
 use App\Data\TahunAnggaran\CreateTahunAnggaranData;
 use App\Enums\TahunAnggaranStatus;
 use App\Enums\UserRole;
+use App\Infrastructure\Security\TemporaryPasswordGenerator;
 use App\Models\RpdTarget;
 use App\Models\TahunAnggaran;
 use App\Models\User;
@@ -27,6 +28,7 @@ final readonly class BootstrapMasterAction
         private TransactionRunnerInterface $transactions,
         private CreateTahunAnggaranAction $createTahunAnggaran,
         private RecordAuditLogAction $recordAuditLog,
+        private TemporaryPasswordGenerator $passwordGenerator,
     ) {}
 
     public function execute(
@@ -39,7 +41,7 @@ final readonly class BootstrapMasterAction
             $temporaryPassword = null;
 
             if ($existingMaster === null) {
-                $temporaryPassword = $this->generateRandomPassword(16);
+                $temporaryPassword = $this->passwordGenerator->generate(16);
 
                 $existingMaster = User::create([
                     'nip' => null,
@@ -111,32 +113,5 @@ final readonly class BootstrapMasterAction
                 totalRpdTargets: RpdTarget::query()->count(),
             );
         });
-    }
-
-    private function generateRandomPassword(int $length = 16): string
-    {
-        $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-        $lower = 'abcdefghijkmnopqrstuvwxyz';
-        $digits = '23456789';
-        $symbols = '!@#$%&*?';
-        $all = $upper.$lower.$digits.$symbols;
-
-        $chars = [
-            $upper[random_int(0, strlen($upper) - 1)],
-            $lower[random_int(0, strlen($lower) - 1)],
-            $digits[random_int(0, strlen($digits) - 1)],
-            $symbols[random_int(0, strlen($symbols) - 1)],
-        ];
-
-        for ($i = count($chars); $i < $length; $i++) {
-            $chars[] = $all[random_int(0, strlen($all) - 1)];
-        }
-
-        for ($i = count($chars) - 1; $i > 0; $i--) {
-            $j = random_int(0, $i);
-            [$chars[$i], $chars[$j]] = [$chars[$j], $chars[$i]];
-        }
-
-        return implode('', $chars);
     }
 }

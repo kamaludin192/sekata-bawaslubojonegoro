@@ -9,11 +9,18 @@ use App\Infrastructure\Clock\SystemClock;
 use App\Infrastructure\Database\SqliteImmediateTransactionRunner;
 use App\Infrastructure\Database\SqlitePragmaConfigurator;
 use App\Infrastructure\Qr\BaconQrRenderer;
+use App\Models\AuditLog;
+use App\Models\TahunAnggaran;
+use App\Models\User;
+use App\Policies\AuditLogPolicy;
+use App\Policies\TahunAnggaranPolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -44,6 +51,10 @@ class SekataServiceProvider extends ServiceProvider
                 $configurator->configure($connections[$defaultName]);
             }
         }
+
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(TahunAnggaran::class, TahunAnggaranPolicy::class);
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
 
         $this->configureRateLimiters();
     }
