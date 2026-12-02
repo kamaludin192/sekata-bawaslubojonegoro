@@ -35,7 +35,9 @@
 | **1B** | 9 PHP 8.2 Backed Enums, migrasi inti (`users` + `idx_users_single_active_admin`, `sessions`, `tahun_anggarans`, `rpd_targets`, `audit_logs`), model murni (`AuditLog` *append-only*), DTO + Actions, CLI `bootstrap-master` & `reset-2fa` | **Selesai** | `a1ca708` |
 | **1C** | Auth tertutup (`/login`), rotasi sandi (`/password/change`), 2FA TOTP (`BaconQrRenderer` + `last_totp_step` anti-replay), middleware pipeline, & UI Auth `shadcn-vue` | **Selesai** | `6711d5e` |
 | **1D** | Policies RBAC, Actions manajemen user (`CreateUser`, `UpdateUser`, `ToggleActive`, `ResetSecurity`, `VerifyMasterReauth`), & API `/api/v1/*` Fase 1 | **Selesai** | `8881ef9` |
-| **1E** | Audit Gerbang Fase 1 (SOLID, Security, Zero-CDN, Route/Middleware audit) | **Selesai** | Terverifikasi |
+| **1E** | Audit Gerbang Fase 1 (SOLID, Security, Zero-CDN, Route/Middleware audit) | **Selesai** | `51be46b` |
+| **2A** | Shell 8 Tab UI v4 (`Pages/Workspace/Index.vue`), token marun/slate + Dark Mode + Mode Paparan Pleno, `useActiveTahunAnggaran`, & integrasi UI Tab 7–8 Fase 1 | **Selesai** | *Commit 2A* |
+| **2B** | Backend Dimensi 1 (`program_kerja`) & Dimensi 2 (`renja_kegiatan`, `jadwal`), Policies, `RenjaArchiveGuardInterface`, penguncian pagu, & `bcmath` | **Berikutnya** | — |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
@@ -58,8 +60,8 @@
 
 ### Fase 2 — Shell 8 Tab UI v4 (`Vue 3 + shadcn-vue`) & Dimensi 1–2
 **Deliverables Implementasi:**
-- [ ] Implementasi `resources/css/app.css`, `Components/ui/` (`shadcn-vue` murni tanpa logika bisnis), `Components/layout/` (Sidebar 8 Tab, Topbar + TA selector, `DarkModeToggle`, `Mode Paparan Pleno`, `IdleWarningDialog`), serta `Composables/useApiClient.ts` & `useIdleSessionGuard.ts` (pembersihan seluruh `localStorage` bisnis selain `sekata_dark_mode`).
-- [ ] Halaman Inertia `Pages/Auth/*` (dengan `#loginIntroCurtain` bebas simulasi offline) dan `Pages/Dashboard/Index.vue` + `GET /api/v1/bootstrap?ta={tahun}`.
+- [x] Implementasi `resources/css/app.css`, `Components/ui/` (`shadcn-vue` murni tanpa logika bisnis), `Components/layout/` (Sidebar 8 Tab, Topbar + TA selector, `DarkModeToggle`, `Mode Paparan Pleno`, `IdleWarningDialog`), serta `Composables/useApiClient.ts` & `useIdleSessionGuard.ts` (pembersihan seluruh `localStorage` bisnis selain `sekata_dark_mode`).
+- [ ] Halaman Inertia `Pages/Auth/*` (dengan `#loginIntroCurtain` bebas simulasi offline) dan `Pages/Workspace/Index.vue` + endpoint per domain Fase 2 (Tab 7–8 tersambung; `/api/v1/bootstrap` agregat dilanjutkan pada Fase 3).
 - [ ] Dimensi 1 (`Features/ProgramKerja/`): CRUD Program Kerja + *SoftDeletes guard* (ditolak jika punya RENJA aktif).
 - [ ] Dimensi 2 (`Features/Renja/`): Tambah & Edit Rincian RENJA (**kolom `pagu` & `pagu_semula` terkunci read-only**), filter, sinkronisasi tab **Jadwal** + pintasan lengkapi tanggal, dan *SoftDeletes guard* RENJA.
 

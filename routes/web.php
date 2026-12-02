@@ -4,8 +4,8 @@ use App\Http\Controllers\Web\Auth\LoginController;
 use App\Http\Controllers\Web\Auth\PasswordChangeController;
 use App\Http\Controllers\Web\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Web\Auth\TwoFactorSetupController;
+use App\Http\Controllers\Web\WorkspaceController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -34,11 +34,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             ->name('two-factor.challenge.store');
 
         Route::middleware('2fa.verified')->group(function (): void {
-            Route::get('/', function () {
-                return Inertia::render('SystemReady', [
-                    'appName' => config('app.name', 'SEKATA'),
-                ]);
-            })->name('dashboard');
+            Route::get('/', [WorkspaceController::class, 'index'])->name('dashboard');
         });
     });
 });

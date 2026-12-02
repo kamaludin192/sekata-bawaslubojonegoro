@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\UserRole;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -27,6 +28,9 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        $isMaster = $user !== null && $user->role === UserRole::Master;
+        $isAdmin = $user !== null && $user->role === UserRole::Admin;
+        $isElevated = $isMaster || $isAdmin;
 
         return [
             ...parent::share($request),
@@ -44,6 +48,14 @@ class HandleInertiaRequests extends Middleware
                     'must_change_password' => $user->must_change_password,
                     'two_factor_confirmed' => $user->two_factor_confirmed_at !== null,
                 ],
+            ],
+            'permissions' => [
+                'canManageData' => $isElevated,
+                'canManageTahunAnggaran' => $isElevated,
+                'canViewUsers' => $isElevated,
+                'canManageMasterOrAdminUsers' => $isMaster,
+                'canViewAuditLogs' => $isElevated,
+                'canViewSensitiveAuditLogs' => $isMaster,
             ],
         ];
     }
