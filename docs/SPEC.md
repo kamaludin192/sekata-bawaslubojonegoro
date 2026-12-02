@@ -34,8 +34,8 @@
 | **1A** | Stack Inertia CSR + Vue 3 + Vite IBM Plex, struktur SOLID, `SekataServiceProvider`, SQLite PRAGMA + `BEGIN IMMEDIATE`, `SecurityHeadersMiddleware`, `sekata:check-sqlite`, `useApiClient.ts` | **Selesai** | `a1ca708` |
 | **1B** | 9 PHP 8.2 Backed Enums, migrasi inti (`users` + `idx_users_single_active_admin`, `sessions`, `tahun_anggarans`, `rpd_targets`, `audit_logs`), model murni (`AuditLog` *append-only*), DTO + Actions, CLI `bootstrap-master` & `reset-2fa` | **Selesai** | `a1ca708` |
 | **1C** | Auth tertutup (`/login`), rotasi sandi (`/password/change`), 2FA TOTP (`BaconQrRenderer` + `last_totp_step` anti-replay), middleware pipeline, & UI Auth `shadcn-vue` | **Selesai** | `6711d5e` |
-| **1D** | Policies RBAC, Actions manajemen user (`CreateUser`, `UpdateUser`, `ToggleActive`, `ResetSecurity`, `VerifyMasterReauth`), & API `/api/v1/*` Fase 1 | **Selesai** | *Commit 1D* |
-| **1E** | Audit Gerbang Fase 1 (SOLID, Security, Zero-CDN, Route/Middleware audit) | **Berikutnya** | — |
+| **1D** | Policies RBAC, Actions manajemen user (`CreateUser`, `UpdateUser`, `ToggleActive`, `ResetSecurity`, `VerifyMasterReauth`), & API `/api/v1/*` Fase 1 | **Selesai** | `8881ef9` |
+| **1E** | Audit Gerbang Fase 1 (SOLID, Security, Zero-CDN, Route/Middleware audit) | **Selesai** | Terverifikasi |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
