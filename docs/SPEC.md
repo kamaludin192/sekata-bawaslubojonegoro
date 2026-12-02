@@ -36,8 +36,9 @@
 | **1C** | Auth tertutup (`/login`), rotasi sandi (`/password/change`), 2FA TOTP (`BaconQrRenderer` + `last_totp_step` anti-replay), middleware pipeline, & UI Auth `shadcn-vue` | **Selesai** | `6711d5e` |
 | **1D** | Policies RBAC, Actions manajemen user (`CreateUser`, `UpdateUser`, `ToggleActive`, `ResetSecurity`, `VerifyMasterReauth`), & API `/api/v1/*` Fase 1 | **Selesai** | `8881ef9` |
 | **1E** | Audit Gerbang Fase 1 (SOLID, Security, Zero-CDN, Route/Middleware audit) | **Selesai** | `51be46b` |
-| **2A** | Shell 8 Tab UI v4 (`Pages/Workspace/Index.vue`), token marun/slate + Dark Mode + Mode Paparan Pleno, `useActiveTahunAnggaran`, & integrasi UI Tab 7–8 Fase 1 | **Selesai** | *Commit 2A* |
-| **2B** | Backend Dimensi 1 (`program_kerja`) & Dimensi 2 (`renja_kegiatan`, `jadwal`), Policies, `RenjaArchiveGuardInterface`, penguncian pagu, & `bcmath` | **Berikutnya** | — |
+| **2A** | Shell 8 Tab UI v4 (`Pages/Workspace/Index.vue`), token marun/slate + Dark Mode + Mode Paparan Pleno, `useActiveTahunAnggaran`, & integrasi UI Tab 7–8 Fase 1 | **Selesai** | `4638c20` |
+| **2B** | Backend Dimensi 1 (`program_kerja`) & Dimensi 2 (`renja_kegiatan`, `jadwal`), Policies, `RenjaArchiveGuardInterface`, penguncian pagu, & `bcmath` | **Selesai** | *Commit 2B* |
+| **2C** | Frontend Dimensi 1 (Tab Program Kerja, `useProgramKerja.ts`, Form Modal & Archive Dialog) | **Berikutnya** | — |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
@@ -66,10 +67,10 @@
 - [ ] Dimensi 2 (`Features/Renja/`): Tambah & Edit Rincian RENJA (**kolom `pagu` & `pagu_semula` terkunci read-only**), filter, sinkronisasi tab **Jadwal** + pintasan lengkapi tanggal, dan *SoftDeletes guard* RENJA.
 
 **Checklist Test Wajib Fase 2:**
-- [ ] Test `ProgramKerjaPolicy` & `RenjaPolicy` untuk `Master`, `Admin` (boleh), vs `User` (403 pada mutasi).
-- [ ] Test `PUT /api/v1/renja/{id}` memblokir/mengabaikan perubahan `pagu` & `pagu_semula` di luar Revisi POK.
-- [ ] Test penghapusan `ProgramKerja` ditolak HTTP 422 jika masih ada `RenjaKegiatan` aktif; penghapusan `RenjaKegiatan` ditolak HTTP 422 jika `serapan > 0` atau punya log.
-- [ ] Test `GET /api/v1/bootstrap` tidak membocorkan NIP/lockout detail ke role `User` dan dapat memodifikasi TA berstatus `ARSIP` oleh `Master`/`Admin` dengan catatan `audit_logs`.
+- [x] Test `ProgramKerjaPolicy` & `RenjaKegiatanPolicy` untuk `Master`, `Admin` (boleh), vs `User` (403 pada mutasi).
+- [x] Test `PUT /api/v1/renja/{id}` memblokir/mengabaikan perubahan `pagu` & `pagu_semula` di luar Revisi POK.
+- [x] Test penghapusan `ProgramKerja` ditolak HTTP 422 jika masih ada `RenjaKegiatan` aktif; penghapusan `RenjaKegiatan` ditolak HTTP 422 jika `serapan > 0` atau punya log.
+- [ ] Test sinkronisasi dua sesi berbeda pada `/api/v1/*` serta pengelolaan TA `ARSIP` oleh `Master`/`Admin` dengan catatan `audit_logs`.
 
 ---
 

@@ -46,4 +46,14 @@ class TahunAnggaran extends Model
     {
         return $this->hasMany(RpdTarget::class, 'tahun_anggaran', 'tahun')->orderBy('bulan');
     }
+
+    public function programKerja(): HasMany
+    {
+        return $this->hasMany(ProgramKerja::class, 'tahun_anggaran', 'tahun');
+    }
+
+    public function renjaKegiatan(): HasMany
+    {
+        return $this->hasMany(RenjaKegiatan::class, 'tahun_anggaran', 'tahun');
+    }
 }

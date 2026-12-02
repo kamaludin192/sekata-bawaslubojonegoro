@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\DeviceSessionController;
+use App\Http\Controllers\Api\V1\JadwalController;
+use App\Http\Controllers\Api\V1\ProgramKerjaController;
+use App\Http\Controllers\Api\V1\RenjaKegiatanController;
 use App\Http\Controllers\Api\V1\TahunAnggaranController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Http\JsonResponse;
@@ -37,4 +40,24 @@ Route::middleware(['auth', 'active', 'password.changed', '2fa.verified'])->group
 
     Route::get('/sessions', [DeviceSessionController::class, 'index'])->name('api.v1.sessions.index');
     Route::post('/sessions/logout-others', [DeviceSessionController::class, 'logoutOthers'])->name('api.v1.sessions.logout-others');
+
+    Route::get('/program-kerja', [ProgramKerjaController::class, 'index'])->name('api.v1.program-kerja.index');
+    Route::post('/program-kerja', [ProgramKerjaController::class, 'store'])->name('api.v1.program-kerja.store');
+    Route::put('/program-kerja/{programKerja}', [ProgramKerjaController::class, 'update'])
+        ->whereNumber('programKerja')
+        ->name('api.v1.program-kerja.update');
+    Route::delete('/program-kerja/{programKerja}', [ProgramKerjaController::class, 'destroy'])
+        ->whereNumber('programKerja')
+        ->name('api.v1.program-kerja.destroy');
+
+    Route::get('/renja', [RenjaKegiatanController::class, 'index'])->name('api.v1.renja.index');
+    Route::post('/renja', [RenjaKegiatanController::class, 'store'])->name('api.v1.renja.store');
+    Route::put('/renja/{renja}', [RenjaKegiatanController::class, 'update'])
+        ->whereNumber('renja')
+        ->name('api.v1.renja.update');
+    Route::delete('/renja/{renja}', [RenjaKegiatanController::class, 'destroy'])
+        ->whereNumber('renja')
+        ->name('api.v1.renja.destroy');
+
+    Route::get('/jadwal', [JadwalController::class, 'index'])->name('api.v1.jadwal.index');
 });
