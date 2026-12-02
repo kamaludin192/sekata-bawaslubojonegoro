@@ -26,20 +26,20 @@ Aturan keras [AGENTS.md](../AGENTS.md): kerjakan berurutan; jangan melangkah ke 
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
-- [ ] Inisialisasi proyek Laravel + Inertia Vue 3 + TypeScript (`tsconfig.json`, Vite `vite.config.*`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`, `lucide-vue-next`, `tailwindcss`).
-- [ ] Implementasi `SqlitePragmaConfigurator` (`foreign_keys=ON`, `busy_timeout=5000`, `DB_SQLITE_JOURNAL_MODE=WAL|DELETE`, `synchronous=NORMAL`) dan `TransactionRunnerInterface` -> `SqliteImmediateTransactionRunner` (`BEGIN IMMEDIATE`).
-- [ ] Migrasi seluruh 14 tabel (`tahun_anggarans`, `users` + *partial unique index* `idx_users_single_active_admin`, 4 Dimensi + `SoftDeletes`, `rpd_targets`, `realisasi_logs`, `audit_logs`, `report_verifications`, `sessions`, `jobs`, `failed_jobs`) serta PHP 8.2 Backed Enums di `app/Enums/`.
-- [ ] Perintah Artisan: `sekata:bootstrap-master`, `sekata:check-sqlite`, dan `sekata:reset-2fa {email}`.
+- [x] Inisialisasi proyek Laravel + Inertia Vue 3 + TypeScript (`tsconfig.json`, Vite `vite.config.*`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`, `lucide-vue-next`, `tailwindcss`).
+- [x] Implementasi `SqlitePragmaConfigurator` (`foreign_keys=ON`, `busy_timeout=5000`, `DB_SQLITE_JOURNAL_MODE=WAL|DELETE`, `synchronous=NORMAL`) dan `TransactionRunnerInterface` -> `SqliteImmediateTransactionRunner` (`BEGIN IMMEDIATE`).
+- [ ] Migrasi seluruh 14 tabel (`tahun_anggarans`, `users` + *partial unique index* `idx_users_single_active_admin`, 4 Dimensi + `SoftDeletes`, `rpd_targets`, `realisasi_logs`, `audit_logs`, `report_verifications`, `sessions`, `jobs`, `failed_jobs`) serta PHP 8.2 Backed Enums di `app/Enums/`. *(Catatan: 1B baru menyelesaikan tabel inti `users`, `sessions`, `tahun_anggarans`, `rpd_targets`, `audit_logs`, `jobs`, `failed_jobs`, & seluruh 9 Enums.)*
+- [x] Perintah Artisan: `sekata:bootstrap-master`, `sekata:check-sqlite`, dan `sekata:reset-2fa {email}`.
 - [ ] Gerbang Auth & 2FA: `/login` (*rate limit* `email + IP` berbasis file), `RotatePasswordAction` (`/password/change`, min 12 char), `VerifyTotpChallengeAction` + `BaconQrRenderer` (`/2fa/setup` QR SVG lokal + 8 Recovery Codes + `last_totp_step` anti-replay, `/2fa/challenge`), `ResetUserSecurityAction` (*one-time* 16 char), tanpa registrasi publik & tanpa *"Remember Me"*.
 - [ ] CRUD `tahun_anggarans` (termasuk edit TA `ARSIP`), `AuditLog`, manajemen sesi (`logout-others`), RBAC Policies dasar, dan `SecurityHeaders` middleware (`CSP` ketat tanpa `unsafe-eval`/CDN, `noindex`, `SAMEORIGIN`).
 
 **Checklist Test Wajib Fase 1 (`php artisan test` + build):**
-- [ ] Test koneksi SQLite PRAGMA (`foreign_keys = 1`, `busy_timeout = 5000`) & *partial unique index* `idx_users_single_active_admin` menolak aktifnya `Admin` kedua.
+- [x] Test koneksi SQLite PRAGMA (`foreign_keys = 1`, `busy_timeout = 5000`) & *partial unique index* `idx_users_single_active_admin` menolak aktifnya `Admin` kedua.
 - [ ] Test login gagal berulang memicu lock (`email + IP`) tanpa mengunci `Master` secara global dari IP lain; akun `is_active = false` ditolak.
 - [ ] Test gerbang paksa `/password/change`, enrollment QR SVG TOTP + 8 recovery codes, blokir kode TOTP yang dipakai ulang pada step yang sama, dan konsumsi single-use recovery code.
 - [ ] Test penolakan API `/api/v1/*` bila belum lolos `password.changed` atau `2fa.verified`.
 - [ ] Test pembuatan user & `reset-security` menghasilkan sandi acak sekali tampil, mencabut `sessions` lama, dan memblokir penonaktifan `Master` aktif terakhir serta blokir `Admin` menyentuh `Master`.
-- [ ] Test `vue-tsc --noEmit` & `npm run build` lulus 0 galat, tanpa URL CDN eksternal pada output `public/build/`.
+- [x] Test `vue-tsc --noEmit` & `npm run build` lulus 0 galat, tanpa URL CDN eksternal pada output `public/build/`.
 
 ---
 

@@ -87,7 +87,7 @@ Seluruh halaman internal dan `/api/v1/*` wajib dijaga urutan middleware:
 
 * **Sandi Sementara:** Dihasilkan kriptografis 16 karakter, disimpan dengan hash `Bcrypt`/`Argon2id`, mengaktifkan `must_change_password = true`, menghapus secret 2FA & lockout lama, mencabut seluruh sesi aktif target, dan hanya ditampilkan **satu kali** di modal pembuat akun.
 * **Kebijakan Sandi Baru:** Minimal 12 karakter, wajib memuat huruf besar, huruf kecil, angka, dan simbol, serta berbeda dari sandi sebelumnya.
-* **2FA TOTP & Anti-Replay:** Render QR SVG lokal di server menggunakan `QrRendererInterface` (`App\Infrastructure\Qr\BaconQrRenderer`) + kode Base32 manual + 8 *Recovery Codes* sekali pakai (disimpan ter-hash). Verifikasi kode 6 digit lewat `VerifyTotpChallengeAction` dengan toleransi ±30 detik dan wajib simpan `last_used_totp_window` agar kode yang sama tidak dapat dipakai ulang dalam jendela waktu yang sama.
+* **2FA TOTP & Anti-Replay:** Render QR SVG lokal di server menggunakan `QrRendererInterface` (`App\Infrastructure\Qr\BaconQrRenderer`) + kode Base32 manual + 8 *Recovery Codes* sekali pakai (disimpan ter-hash). Verifikasi kode 6 digit lewat `VerifyTotpChallengeAction` dengan toleransi ±30 detik dan wajib simpan `last_totp_step` agar kode yang sama tidak dapat dipakai ulang dalam jendela waktu yang sama.
 * **Proteksi Login & Sesi:**
   * *Rate limiter* login wajib memakai kombinasi kunci `email + IP` (dan batas IP global terpisah) agar penyerang tidak dapat memicu lockout permanen ke akun Master dari luar.
   * *Idle timeout* sesi = 60 menit; fitur "Keluar dari Semua Perangkat Lain" wajib tersedia; perubahan sandi/nonaktif akun langsung mencabut sesi.
