@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Phase2;
 
+use App\Enums\KelompokAnggaran;
+use App\Enums\ProgramStatus;
+use App\Enums\RenjaStatus;
+use App\Enums\TahapPencairan;
 use App\Enums\TahunAnggaranStatus;
 use App\Http\Middleware\EnsureTwoFactorVerified;
 use App\Models\TahunAnggaran;
@@ -172,5 +176,103 @@ class InertiaShellAndSyncTest extends TestCase
             ->assertCreated();
 
         $this->assertDatabaseHas('tahun_anggarans', ['tahun' => 2029]);
+    }
+
+    public function test_program_renja_and_jadwal_schedule_edits_synchronize_across_two_independent_sessions(): void
+    {
+        TahunAnggaran::create([
+            'tahun' => 2026,
+            'label' => '2026',
+            'status' => TahunAnggaranStatus::Aktif,
+        ]);
+
+        $master = User::factory()->master()->create([
+            'email' => 'master.sync@bojonegoro.bawaslu.go.id',
+            'must_change_password' => false,
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $viewer = User::factory()->create([
+            'email' => 'staf.sync@bojonegoro.bawaslu.go.id',
+            'must_change_password' => false,
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        // Session A (Master) creates Program Kerja + unscheduled RENJA item
+        $this->actingVerified($master);
+
+        $progRes = $this->postJson('/api/v1/program-kerja', [
+            'tahun_anggaran' => 2026,
+            'kode_program' => 'PRG-2026-SYNC',
+            'nama_program' => 'Program Sinkronisasi Lintas Perangkat',
+            'penanggung_jawab' => 'Ketua Bawaslu',
+            'target_output' => '100% Sinkron',
+            'capaian_persen' => 45,
+            'status_program' => ProgramStatus::Berjalan->value,
+        ])->assertCreated();
+
+        $programId = $progRes->json('data.id');
+
+        $renjaRes = $this->postJson('/api/v1/renja', [
+            'tahun_anggaran' => 2026,
+            'program_id' => $programId,
+            'kode_kegiatan' => 'RJ-2026-SYNC',
+            'nama_kegiatan' => 'Rapat Sinkronisasi Tanpa Tanggal Awal',
+            'kelompok_anggaran' => KelompokAnggaran::NonOperasional->value,
+            'tipe_kegiatan' => 'Rapat Biasa',
+            'tanggal_kegiatan' => null,
+            'pagu' => '25000000.00',
+            'serapan' => '0.00',
+            'tahap_pencairan' => TahapPencairan::BelumDiajukan->value,
+            'status_kegiatan' => RenjaStatus::BelumTerlaksana->value,
+        ])->assertCreated();
+
+        $renjaId = $renjaRes->json('data.id');
+
+        // Session B (User in separate session) immediately sees unscheduled item via API
+        $this->flushSession();
+        $this->actingVerified($viewer);
+
+        $this->getJson('/api/v1/jadwal?ta=2026')
+            ->assertOk()
+            ->assertJsonCount(0, 'data.scheduled')
+            ->assertJsonCount(1, 'data.unscheduled')
+            ->assertJsonPath('data.unscheduled.0.kode_kegiatan', 'RJ-2026-SYNC');
+
+        // Session A (Master) uses Edit RENJA / Jadwal shortcut to assign tanggal_kegiatan without pagu payload
+        $this->flushSession();
+        $this->actingVerified($master);
+
+        $this->putJson("/api/v1/renja/{$renjaId}", [
+            'program_id' => $programId,
+            'kode_kegiatan' => 'RJ-2026-SYNC',
+            'nama_kegiatan' => 'Rapat Sinkronisasi Dijadwalkan',
+            'kelompok_anggaran' => KelompokAnggaran::NonOperasional->value,
+            'tipe_kegiatan' => 'Rapat Biasa',
+            'tanggal_kegiatan' => '2026-11-20',
+            'tahap_pencairan' => TahapPencairan::BelumDiajukan->value,
+            'status_kegiatan' => RenjaStatus::Berjalan->value,
+        ])->assertOk();
+
+        // Session B (User) refreshes and sees chronological scheduled event + intact pagu across tabs
+        $this->flushSession();
+        $this->actingVerified($viewer);
+
+        $this->getJson('/api/v1/jadwal?ta=2026')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.scheduled')
+            ->assertJsonCount(0, 'data.unscheduled')
+            ->assertJsonPath('data.scheduled.0.kode_kegiatan', 'RJ-2026-SYNC')
+            ->assertJsonPath('data.scheduled.0.tanggal_kegiatan', '2026-11-20');
+
+        $this->getJson('/api/v1/renja?ta=2026')
+            ->assertOk()
+            ->assertJsonPath('data.0.pagu', '25000000.00')
+            ->assertJsonPath('data.0.pagu_semula', '25000000.00')
+            ->assertJsonPath('data.0.tanggal_kegiatan', '2026-11-20');
+
+        $this->getJson('/api/v1/program-kerja?ta=2026')
+            ->assertOk()
+            ->assertJsonPath('data.0.renja_count', 1);
     }
 }

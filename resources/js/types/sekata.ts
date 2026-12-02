@@ -100,3 +100,51 @@ export interface ProgramKerjaItem {
     created_at: string | null;
     updated_at: string | null;
 }
+
+export type KelompokAnggaran = 'Operasional' | 'Non-Operasional';
+
+export type TahapPencairan =
+    | 'Belum Diajukan'
+    | 'Pengajuan SPJ'
+    | 'Verifikasi BPP'
+    | 'Terbit SPM'
+    | 'Cair SP2D';
+
+export type RenjaStatus =
+    | 'BERJALAN'
+    | 'TERLAKSANA DAN TERSERAP'
+    | 'TERLAKSANA BELUM TERSERAP'
+    | 'BELUM TERLAKSANA'
+    | 'POTENSI GESER';
+
+export interface RenjaProgramSummary {
+    id: number;
+    kode_program: string;
+    nama_program: string;
+}
+
+export interface RenjaKegiatanItem {
+    id: number;
+    tahun_anggaran: number;
+    program_id: number | null;
+    program?: RenjaProgramSummary | null;
+    kode_kegiatan: string;
+    nama_kegiatan: string;
+    kelompok_anggaran: KelompokAnggaran;
+    tipe_kegiatan: string;
+    tanggal_kegiatan: string | null;
+    pagu_semula: string;
+    pagu: string;
+    serapan: string;
+    sisa_pagu: string;
+    serapan_persen: string;
+    tahap_pencairan: TahapPencairan;
+    status_kegiatan: RenjaStatus;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface JadwalPayload {
+    scheduled: RenjaKegiatanItem[];
+    unscheduled: RenjaKegiatanItem[];
+}

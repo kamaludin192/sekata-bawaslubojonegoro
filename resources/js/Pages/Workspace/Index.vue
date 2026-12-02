@@ -2,7 +2,9 @@
 import { computed, ref } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import AppShellLayout from '@/Components/layout/AppShellLayout.vue';
+import JadwalTab from '@/Features/Jadwal/JadwalTab.vue';
 import ProgramKerjaTab from '@/Features/ProgramKerja/ProgramKerjaTab.vue';
+import RenjaTab from '@/Features/Renja/RenjaTab.vue';
 import ManajemenPenggunaTab from '@/Features/Users/ManajemenPenggunaTab.vue';
 import TautanBackupTab from '@/Features/Backup/TautanBackupTab.vue';
 import PhasePlaceholderTab from '@/Features/Workspace/PhasePlaceholderTab.vue';
@@ -70,18 +72,14 @@ function selectTab(tabId: WorkspaceTabId): void {
             :permissions="permissions"
         />
 
-        <PhasePlaceholderTab
+        <RenjaTab
             v-else-if="activeTab === 'renja'"
-            title="Dimensi 2 — Data RENJA & Pengendalian Pagu"
-            phase-label="Dijadwalkan pada Sub-Tahap 2D"
-            description="Rincian kegiatan RENJA dengan penguncian kolom pagu dan pagu_semula pada mode edit serta arsip aman berbantu guard server."
+            :permissions="permissions"
         />
 
-        <PhasePlaceholderTab
+        <JadwalTab
             v-else-if="activeTab === 'jadwal'"
-            title="Dimensi 2 — Jadwal Pelaksanaan Kegiatan"
-            phase-label="Dijadwalkan pada Sub-Tahap 2D"
-            description="Pemisahan agenda bertanggal kronologis dan pos belum bertanggal dilengkapi pintasan langsung melengkapi tanggal kegiatan."
+            :permissions="permissions"
         />
 
         <PhasePlaceholderTab
