@@ -1,7 +1,7 @@
 # Papan Eksekusi & Spesifikasi Fase — SEKATA (`SPEC.md`)
 
 **Status Proyek:** Siap Eksekusi Bertahap (**Fase 1–5**)  
-**Referensi Utama:** [Aturan Agen (`AGENTS.md`)](AGENTS.md) · [Kebutuhan Bisnis (`PRD.md`)](PRD.md) · [Arsitektur & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Kontrak API (`API_SPEC.md`)](API_SPEC.md) · [Sistem Desain UI (`DESIGN.md`)](DESIGN.md)
+**Referensi Utama:** [Aturan Agen (`AGENTS.md`)](../AGENTS.md) · [Kebutuhan Bisnis (`PRD.md`)](PRD.md) · [Arsitektur & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Kontrak API (`API_SPEC.md`)](API_SPEC.md) · [Sistem Desain UI (`DESIGN.md`)](DESIGN.md)
 
 > **Catatan Penggunaan:** Dokumen ini adalah **papan eksekusi teknis** per fase beserta *checklist Feature Test* dan *Acceptance Criteria*. Kebutuhan bisnis terinci merujuk ke [PRD.md](PRD.md), skema & struktur SOLID ke [ARCHITECTURE.md](ARCHITECTURE.md), payload API ke [API_SPEC.md](API_SPEC.md), dan UI ke [DESIGN.md](DESIGN.md).
 
@@ -16,45 +16,63 @@
   * Ekstensi PHP wajib: `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `ctype`, `xml`, `bcmath`, `zip`, `gd`.
   * `DocumentRoot` diarahkan ke `public/` (disertai panduan isolasi di atas `public_html` + `.htaccess` penolak dotfiles/storage).
   * `CACHE_STORE=file`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database` (Cron cPanel `* * * * * cd /path/to/sekata && php artisan schedule:run >> /dev/null 2>&1`), `.user.ini` menaikkan batas unggah `.ZIP`, dan `npm run build` dijalankan di lokal/CI (tanpa Node.js di server).
-  * **Catatan Workstation Pengembang:** Saat spesifikasi disusun, `git`, `node`, dan `npm` sudah terpasang di Windows lokal, sedangkan **PHP ≥ 8.2 + Composer perlu dipasang lebih dulu** sebelum memulai Fase 1.
+  * **Status Workstation Pengembang:** `PHP 8.4.28` (Laragon + 11 ekstensi wajib), `Composer 2.11.3`, `Node.js v24.19.0`, `npm 11.17.0`, `Git 2.55.0`, serta kerangka awal `Laravel 13.45.0` sudah terpasang dan siap pada branch `feat/laravel-fase-1`.
 
 ---
 
 ## 2. Papan Eksekusi Bertahap & Checklist Verifikasi (*Fase 1–5*)
 
-Aturan keras [AGENTS.md](AGENTS.md): kerjakan berurutan; jangan melangkah ke fase berikutnya sebelum seluruh checklist kode dan test pada fase aktif lulus 100%.
+> **Aturan Main Eksekusi ([AGENTS.md](../AGENTS.md)):**
+> 1. **Satu chat baru per sub-prompt** (`1A`, `1B`, `1C`, dst.) agar konteks AI fokus dan bebas histori error lama.
+> 2. **Jangan lanjut ke sub-prompt berikutnya jika tes masih merah** — gerbang wajib: `php artisan test` lulus 100%, `npx vue-tsc --noEmit` (jika menyentuh TS/Vue), dan `npm run build` bebas error.
+> 3. **Wajib `git commit` di akhir setiap sub-prompt** sebagai titik *rollback* aman bila terjadi regresi.
+
+### Log Checkpoint Sub-Prompt (`feat/laravel-fase-1`)
+
+| Sub-Prompt | Ruang Lingkup | Status | Commit Titik Rollback |
+| :---: | :--- | :---: | :--- |
+| **1A** | Stack Inertia CSR + Vue 3 + Vite IBM Plex, struktur SOLID, `SekataServiceProvider`, SQLite PRAGMA + `BEGIN IMMEDIATE`, `SecurityHeadersMiddleware`, `sekata:check-sqlite`, `useApiClient.ts` | **Selesai** | `a1ca708` |
+| **1B** | 9 PHP 8.2 Backed Enums, migrasi inti (`users` + `idx_users_single_active_admin`, `sessions`, `tahun_anggarans`, `rpd_targets`, `audit_logs`), model murni (`AuditLog` *append-only*), DTO + Actions, CLI `bootstrap-master` & `reset-2fa` | **Selesai** | `a1ca708` |
+| **1C** | Auth tertutup (`/login`), rotasi sandi (`/password/change`), 2FA TOTP (`BaconQrRenderer` + `last_totp_step` anti-replay), middleware pipeline, & UI Auth `shadcn-vue` | **Selesai** | `6711d5e` |
+| **1D** | Policies RBAC, Actions manajemen user (`CreateUser`, `UpdateUser`, `ToggleActive`, `ResetSecurity`, `VerifyMasterReauth`), & API `/api/v1/*` Fase 1 | **Selesai** | `8881ef9` |
+| **1E** | Audit Gerbang Fase 1 (SOLID, Security, Zero-CDN, Route/Middleware audit) | **Selesai** | `51be46b` |
+| **2A** | Shell 8 Tab UI v4 (`Pages/Workspace/Index.vue`), token marun/slate + Dark Mode + Mode Paparan Pleno, `useActiveTahunAnggaran`, & integrasi UI Tab 7–8 Fase 1 | **Selesai** | `4638c20` |
+| **2B** | Backend Dimensi 1 (`program_kerja`) & Dimensi 2 (`renja_kegiatan`, `jadwal`), Policies, `RenjaArchiveGuardInterface`, penguncian pagu, & `bcmath` | **Selesai** | `432e2dc` |
+| **2C** | Frontend Dimensi 1 (Tab Program Kerja, `useProgramKerja.ts`, Form Modal & Archive Dialog) | **Selesai** | `346e891` |
+| **2D** | Frontend Dimensi 2 (Tab RENJA pagu terkunci & Tab Jadwal pintasan edit tanggal + multi-session sync test) | **Selesai** | `58de3ba` |
+| **2E** | Audit Gerbang Fase 2 (Regresi Fase 1–2, Zero-CDN, Zero-LocalStorage, & SOLID Compliance) | **Selesai** | Terverifikasi |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
-- [ ] Inisialisasi proyek Laravel + Inertia Vue 3 + TypeScript (`tsconfig.json`, Vite `vite.config.*`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`, `lucide-vue-next`, `tailwindcss`).
-- [ ] Implementasi `SqlitePragmaConfigurator` (`foreign_keys=ON`, `busy_timeout=5000`, `DB_SQLITE_JOURNAL_MODE=WAL|DELETE`, `synchronous=NORMAL`) dan `TransactionRunnerInterface` -> `SqliteImmediateTransactionRunner` (`BEGIN IMMEDIATE`).
-- [ ] Migrasi seluruh 14 tabel (`tahun_anggarans`, `users` + *partial unique index* `idx_users_single_active_admin`, 4 Dimensi + `SoftDeletes`, `rpd_targets`, `realisasi_logs`, `audit_logs`, `report_verifications`, `sessions`, `jobs`, `failed_jobs`) serta PHP 8.2 Backed Enums di `app/Enums/`.
-- [ ] Perintah Artisan: `sekata:bootstrap-master`, `sekata:check-sqlite`, dan `sekata:reset-2fa {email}`.
-- [ ] Gerbang Auth & 2FA: `/login` (*rate limit* `email + IP` berbasis file), `RotatePasswordAction` (`/password/change`, min 12 char), `VerifyTotpChallengeAction` + `BaconQrRenderer` (`/2fa/setup` QR SVG lokal + 8 Recovery Codes + `last_totp_step` anti-replay, `/2fa/challenge`), `ResetUserSecurityAction` (*one-time* 16 char), tanpa registrasi publik & tanpa *"Remember Me"*.
-- [ ] CRUD `tahun_anggarans` (termasuk edit TA `ARSIP`), `AuditLog`, manajemen sesi (`logout-others`), RBAC Policies dasar, dan `SecurityHeaders` middleware (`CSP` ketat tanpa `unsafe-eval`/CDN, `noindex`, `SAMEORIGIN`).
+- [x] Inisialisasi proyek Laravel + Inertia Vue 3 + TypeScript (`tsconfig.json`, Vite `vite.config.*`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`, `lucide-vue-next`, `tailwindcss`).
+- [x] Implementasi `SqlitePragmaConfigurator` (`foreign_keys=ON`, `busy_timeout=5000`, `DB_SQLITE_JOURNAL_MODE=WAL|DELETE`, `synchronous=NORMAL`) dan `TransactionRunnerInterface` -> `SqliteImmediateTransactionRunner` (`BEGIN IMMEDIATE`).
+- [ ] Migrasi seluruh 14 tabel (`tahun_anggarans`, `users` + *partial unique index* `idx_users_single_active_admin`, 4 Dimensi + `SoftDeletes`, `rpd_targets`, `realisasi_logs`, `audit_logs`, `report_verifications`, `sessions`, `jobs`, `failed_jobs`) serta PHP 8.2 Backed Enums di `app/Enums/`. *(Catatan: 1B baru menyelesaikan tabel inti `users`, `sessions`, `tahun_anggarans`, `rpd_targets`, `audit_logs`, `jobs`, `failed_jobs`, & seluruh 9 Enums.)*
+- [x] Perintah Artisan: `sekata:bootstrap-master`, `sekata:check-sqlite`, dan `sekata:reset-2fa {email}`.
+- [x] Gerbang Auth & 2FA: `/login` (*rate limit* `email + IP` berbasis file), `RotatePasswordAction` (`/password/change`, min 12 char), `VerifyTotpChallengeAction` + `BaconQrRenderer` (`/2fa/setup` QR SVG lokal + 8 Recovery Codes + `last_totp_step` anti-replay, `/2fa/challenge`), `ResetUserSecurityAction` (*one-time* 16 char), tanpa registrasi publik & tanpa *"Remember Me"*.
+- [x] CRUD `tahun_anggarans` (termasuk edit TA `ARSIP`), `AuditLog`, manajemen sesi (`logout-others`), RBAC Policies dasar, dan `SecurityHeaders` middleware (`CSP` ketat tanpa `unsafe-eval`/CDN, `noindex`, `SAMEORIGIN`).
 
 **Checklist Test Wajib Fase 1 (`php artisan test` + build):**
-- [ ] Test koneksi SQLite PRAGMA (`foreign_keys = 1`, `busy_timeout = 5000`) & *partial unique index* `idx_users_single_active_admin` menolak aktifnya `Admin` kedua.
-- [ ] Test login gagal berulang memicu lock (`email + IP`) tanpa mengunci `Master` secara global dari IP lain; akun `is_active = false` ditolak.
-- [ ] Test gerbang paksa `/password/change`, enrollment QR SVG TOTP + 8 recovery codes, blokir kode TOTP yang dipakai ulang pada step yang sama, dan konsumsi single-use recovery code.
-- [ ] Test penolakan API `/api/v1/*` bila belum lolos `password.changed` atau `2fa.verified`.
-- [ ] Test pembuatan user & `reset-security` menghasilkan sandi acak sekali tampil, mencabut `sessions` lama, dan memblokir penonaktifan `Master` aktif terakhir serta blokir `Admin` menyentuh `Master`.
-- [ ] Test `vue-tsc --noEmit` & `npm run build` lulus 0 galat, tanpa URL CDN eksternal pada output `public/build/`.
+- [x] Test koneksi SQLite PRAGMA (`foreign_keys = 1`, `busy_timeout = 5000`) & *partial unique index* `idx_users_single_active_admin` menolak aktifnya `Admin` kedua.
+- [x] Test login gagal berulang memicu lock (`email + IP`) tanpa mengunci `Master` secara global dari IP lain; akun `is_active = false` ditolak.
+- [x] Test gerbang paksa `/password/change`, enrollment QR SVG TOTP + 8 recovery codes, blokir kode TOTP yang dipakai ulang pada step yang sama, dan konsumsi single-use recovery code.
+- [x] Test penolakan API `/api/v1/*` bila belum lolos `password.changed` atau `2fa.verified`.
+- [x] Test pembuatan user & `reset-security` menghasilkan sandi acak sekali tampil, mencabut `sessions` lama, dan memblokir penonaktifan `Master` aktif terakhir serta blokir `Admin` menyentuh `Master`.
+- [x] Test `vue-tsc --noEmit` & `npm run build` lulus 0 galat, tanpa URL CDN eksternal pada output `public/build/`.
 
 ---
 
 ### Fase 2 — Shell 8 Tab UI v4 (`Vue 3 + shadcn-vue`) & Dimensi 1–2
 **Deliverables Implementasi:**
-- [ ] Implementasi `resources/css/app.css`, `Components/ui/` (`shadcn-vue` murni tanpa logika bisnis), `Components/layout/` (Sidebar 8 Tab, Topbar + TA selector, `DarkModeToggle`, `Mode Paparan Pleno`, `IdleWarningDialog`), serta `Composables/useApiClient.ts` & `useIdleSessionGuard.ts` (pembersihan seluruh `localStorage` bisnis selain `sekata_dark_mode`).
-- [ ] Halaman Inertia `Pages/Auth/*` (dengan `#loginIntroCurtain` bebas simulasi offline) dan `Pages/Dashboard/Index.vue` + `GET /api/v1/bootstrap?ta={tahun}`.
-- [ ] Dimensi 1 (`Features/ProgramKerja/`): CRUD Program Kerja + *SoftDeletes guard* (ditolak jika punya RENJA aktif).
-- [ ] Dimensi 2 (`Features/Renja/`): Tambah & Edit Rincian RENJA (**kolom `pagu` & `pagu_semula` terkunci read-only**), filter, sinkronisasi tab **Jadwal** + pintasan lengkapi tanggal, dan *SoftDeletes guard* RENJA.
+- [x] Implementasi `resources/css/app.css`, `Components/ui/` (`shadcn-vue` murni tanpa logika bisnis), `Components/layout/` (Sidebar 8 Tab, Topbar + TA selector, `DarkModeToggle`, `Mode Paparan Pleno`, `IdleWarningDialog`), serta `Composables/useApiClient.ts` & `useIdleSessionGuard.ts` (pembersihan seluruh `localStorage` bisnis selain `sekata_dark_mode`).
+- [x] Halaman Inertia `Pages/Auth/*` (dengan `#loginIntroCurtain` bebas simulasi offline) dan `Pages/Workspace/Index.vue` + endpoint per domain Fase 2 (Tab 7–8 tersambung; `/api/v1/bootstrap` agregat dilanjutkan pada Fase 3).
+- [x] Dimensi 1 (`Features/ProgramKerja/`): CRUD Program Kerja + *SoftDeletes guard* (ditolak jika punya RENJA aktif).
+- [x] Dimensi 2 (`Features/Renja/` & `Features/Jadwal/`): Tambah & Edit Rincian RENJA (**kolom `pagu` & `pagu_semula` terkunci read-only**), filter, sinkronisasi tab **Jadwal** + pintasan lengkapi tanggal, dan *SoftDeletes guard* RENJA.
 
 **Checklist Test Wajib Fase 2:**
-- [ ] Test `ProgramKerjaPolicy` & `RenjaPolicy` untuk `Master`, `Admin` (boleh), vs `User` (403 pada mutasi).
-- [ ] Test `PUT /api/v1/renja/{id}` memblokir/mengabaikan perubahan `pagu` & `pagu_semula` di luar Revisi POK.
-- [ ] Test penghapusan `ProgramKerja` ditolak HTTP 422 jika masih ada `RenjaKegiatan` aktif; penghapusan `RenjaKegiatan` ditolak HTTP 422 jika `serapan > 0` atau punya log.
-- [ ] Test `GET /api/v1/bootstrap` tidak membocorkan NIP/lockout detail ke role `User` dan dapat memodifikasi TA berstatus `ARSIP` oleh `Master`/`Admin` dengan catatan `audit_logs`.
+- [x] Test `ProgramKerjaPolicy` & `RenjaKegiatanPolicy` untuk `Master`, `Admin` (boleh), vs `User` (403 pada mutasi).
+- [x] Test `PUT /api/v1/renja/{id}` memblokir/mengabaikan perubahan `pagu` & `pagu_semula` di luar Revisi POK.
+- [x] Test penghapusan `ProgramKerja` ditolak HTTP 422 jika masih ada `RenjaKegiatan` aktif; penghapusan `RenjaKegiatan` ditolak HTTP 422 jika `serapan > 0` atau punya log.
+- [x] Test sinkronisasi dua sesi berbeda pada `/api/v1/*` serta pengelolaan TA `ARSIP` oleh `Master`/`Admin` dengan catatan `audit_logs`.
 
 ---
 

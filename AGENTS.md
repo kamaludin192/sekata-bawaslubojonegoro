@@ -21,7 +21,7 @@ Sebelum membuat migrasi, endpoint, atau komponen baru, selalu rujuk 5 dokumen ka
 2. `docs/SPEC.md` — Papan eksekusi bertahap (Fase 1–5) & checklist verifikasi Feature Test / build.
 3. `docs/ARCHITECTURE.md` — Skema SQLite, indeks, relasi ERD, serta peta folder SOLID Laravel & Vue 3.
 4. `docs/API_SPEC.md` — Kontrak rute Inertia & REST `/api/v1/*`, format JSON request/response, serta kode error.
-5. `docs/DESIGN.md` — Struktur 8 tab UI v4, token warna marun/slate, tipografi `IBM Plex`, Dark Mode, Mode Paparan Pleno, dan aturan `shadcn-vue`.
+5. `docs/DESIGN.md` — Struktur 8 tab UI v4, token warna marun/slate, tipografi `IBM Plex`, Dark Mode, Mode Paparan Pleno, dan aturan `shadcn-vue` (lihat acuan visual tangkapan layar pada `docs/references/`).
 
 **Aturan anti-halusinasi:** Dilarang mengarang nama tabel, kolom, status enum, atau kontrak URL yang bertentangan dengan 5 dokumen di atas. Jika ada detail yang belum tercantum, tanyakan atau catat asumsi secara eksplisit sebelum mengimplementasikan.
 
@@ -87,7 +87,7 @@ Seluruh halaman internal dan `/api/v1/*` wajib dijaga urutan middleware:
 
 * **Sandi Sementara:** Dihasilkan kriptografis 16 karakter, disimpan dengan hash `Bcrypt`/`Argon2id`, mengaktifkan `must_change_password = true`, menghapus secret 2FA & lockout lama, mencabut seluruh sesi aktif target, dan hanya ditampilkan **satu kali** di modal pembuat akun.
 * **Kebijakan Sandi Baru:** Minimal 12 karakter, wajib memuat huruf besar, huruf kecil, angka, dan simbol, serta berbeda dari sandi sebelumnya.
-* **2FA TOTP & Anti-Replay:** Render QR SVG lokal di server menggunakan `QrRendererInterface` (`App\Infrastructure\Qr\BaconQrRenderer`) + kode Base32 manual + 8 *Recovery Codes* sekali pakai (disimpan ter-hash). Verifikasi kode 6 digit lewat `VerifyTotpChallengeAction` dengan toleransi ±30 detik dan wajib simpan `last_used_totp_window` agar kode yang sama tidak dapat dipakai ulang dalam jendela waktu yang sama.
+* **2FA TOTP & Anti-Replay:** Render QR SVG lokal di server menggunakan `QrRendererInterface` (`App\Infrastructure\Qr\BaconQrRenderer`) + kode Base32 manual + 8 *Recovery Codes* sekali pakai (disimpan ter-hash). Verifikasi kode 6 digit lewat `VerifyTotpChallengeAction` dengan toleransi ±30 detik dan wajib simpan `last_totp_step` agar kode yang sama tidak dapat dipakai ulang dalam jendela waktu yang sama.
 * **Proteksi Login & Sesi:**
   * *Rate limiter* login wajib memakai kombinasi kunci `email + IP` (dan batas IP global terpisah) agar penyerang tidak dapat memicu lockout permanen ke akun Master dari luar.
   * *Idle timeout* sesi = 60 menit; fitur "Keluar dari Semua Perangkat Lain" wajib tersedia; perubahan sandi/nonaktif akun langsung mencabut sesi.
@@ -151,7 +151,7 @@ Terapkan middleware header global:
   6. Keputusan Pleno
   7. Manajemen Pengguna (sub-tab: Tahun Anggaran & Audit Log)
   8. Tautan & Cadangan (sub-bagian: Sesi Perangkat, Backup/Restore `.ZIP`, Riwayat Verifikasi QR)
-* Pertahankan tema warna **marun/slate**, font lokal **IBM Plex Sans** & **IBM Plex Mono**, **Dark Mode**, serta **Mode Paparan Pleno**.
+* Pertahankan tema warna **marun/slate**, font lokal **IBM Plex Sans** & **IBM Plex Mono**, **Dark Mode**, serta **Mode Paparan Pleno** (lihat galeri acuan visual di `docs/references/`).
 * Seluruh modal, dropdown, tabel interaktif, dan form wajib memakai komponen aksesibel `shadcn-vue` di `resources/js/Components/ui/` (dukungan keyboard, tombol `ESC`, label eksplisit, kontras terang/gelap aman) tanpa logika bisnis di dalam primitif UI.
 * Pisahkan arsitektur frontend menjadi `Components/layout/` (Sidebar 8 Tab, Topbar, DarkModeToggle, IdleWarningDialog), `Composables/*.ts` (`useApiClient.ts`, `useKurvaS.ts`, `useIdleSessionGuard.ts`), `Features/{ProgramKerja,Renja,Anggaran,Pleno,Backup}/`, dan entry Inertia tipis di `Pages/`.
 * **UX Ramah Keamanan:** Sediakan panduan visual jelas saat setup 2FA, tombol salin/cetak 8 *Recovery Codes* sekali klik, tampilan batas ukuran unggah `.ZIP` dari konfigurasi PHP server di UI Restore, serta notifikasi peringatan via `IdleWarningDialog` + `useIdleSessionGuard.ts` sebelum sesi *idle* 60 menit habis.
@@ -168,9 +168,14 @@ Kerjakan proyek secara **berurutan dalam 5 fase**. Dilarang melompat ke fase ber
 * **Fase 4 — Dimensi 3 (Pleno & Bukti Privat):** Alur Notulen -> Lembar Pleno -> Keputusan Pleno (khusus Master + `reopen`), unggah & streaming `lampiran_bukti` privat (`finfo`, UUID, 10 MB).
 * **Fase 5 — QR Publik, Backup/Restore `.ZIP`, & Kesiapan Shared Hosting:** `report_verifications`, `/verifikasi` anti-tampering + rate limit, `.DOC` dengan QR PNG *inline*, Backup/Restore `.ZIP` (konfirmasi Password + TOTP + proteksi Zip Slip/zip-bomb), serta uji penuh 8 Acceptance Criteria BRD.
 
+### Aturan Main Eksekusi per Sub-Prompt
+1. **Satu Chat Baru per Sub-Prompt:** Gunakan satu sesi chat baru untuk setiap sub-prompt (`1A`, `1B`, `1C`, dst.) agar konteks AI tetap fokus dan tidak tercemar histori error sesi lama. Di awal chat baru, cukup rujuk `AGENTS.md`, `docs/SPEC.md`, dan dokumen domain yang relevan.
+2. **Gerbang Hard-Stop (Tes & Build Wajib Hijau 100%):** Dilarang lanjut ke sub-prompt berikutnya jika ada satu pun tes masih merah atau build gagal.
+3. **Wajib `git commit` di Akhir Setiap Sub-Prompt:** Akhiri setiap sub-prompt yang sudah hijau dengan `git commit` atomik yang rapi (tanpa `push` tanpa izin) serta perbarui status checkpoint di `docs/SPEC.md`, agar rollback per sub-prompt mudah bila terjadi regresi.
+
 ### Gerbang Verifikasi Wajib di Setiap Sesi Coding
-Sebelum menyatakan sebuah tugas selesai, AI coding agent WAJIB:
+Sebelum menyatakan sebuah sub-prompt atau tugas selesai, AI coding agent WAJIB:
 1. Menulis Laravel Feature/Unit Test untuk jalur sukses (**positive path**) maupun jalur ditolak/serangan (**negative security/RBAC path**).
-2. Menjalankan `php artisan test` dan memastikan seluruh tes hijau (0 gagal).
-3. Menjalankan `vue-tsc --noEmit` dan `npm run build` serta memastikan tidak ada error kompilasi maupun referensi URL CDN eksternal di bundle output.
-4. Menyertakan ringkasan file yang diubah, migrasi baru (jika ada), dan hasil eksekusi tes.
+2. Menjalankan `php artisan test` dan memastikan seluruh tes hijau (`100%` lulus, 0 gagal).
+3. Menjalankan `npx vue-tsc --noEmit` (bila menyentuh TS/Vue) dan `npm run build`, serta memastikan build bebas error dan tidak ada referensi URL CDN eksternal di bundle output.
+4. Memperbarui checklist `docs/SPEC.md`, melakukan `git commit` bersih di branch kerja, serta melaporkan daftar file berubah, migrasi baru (jika ada), commit hash, dan hasil eksekusi tes.

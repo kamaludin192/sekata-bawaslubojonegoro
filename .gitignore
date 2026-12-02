@@ -1,15 +1,41 @@
-# Runtime uploads & temporary exports
+# Laravel framework, dependencies & build artifacts
+/vendor/
+/node_modules/
+/public/build/
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/auth.json
+_ide_helper.php
+.phpactor.json
+.phpunit.result.cache
+/.phpunit.cache
+Homestead.json
+Homestead.yaml
+
+# SEKATA isolated runtime data & backups (outside Git)
+/storage/app/private/database/*.sqlite*
+/storage/app/private/bukti_pleno/
+/storage/app/private/tmp/
 uploads/
 *.sql.bak
 *.log
 
 # Environment overrides
 .env
+.env.backup
+.env.production
 backend/config.local.php
 
 # IDE, AI tooling & OS artifacts
 .impeccable/
-.vscode/
-.idea/
+/.codex
+/.cursor/
+/.nova
+/.vscode/
+/.idea/
+/.zed
 .DS_Store
 Thumbs.db

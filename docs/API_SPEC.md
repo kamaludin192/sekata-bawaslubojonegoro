@@ -2,7 +2,7 @@
 
 **Tanggal:** 2026-12-01  
 **Proyek:** SEKATA — Bawaslu Kabupaten Bojonegoro  
-**Dokumen Terkait:** [Aturan Agen (`AGENTS.md`)](AGENTS.md) · [Kebutuhan Bisnis (`PRD.md`)](PRD.md) · [Papan Eksekusi (`SPEC.md`)](SPEC.md) · [Arsitektur & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Sistem Desain UI (`DESIGN.md`)](DESIGN.md)
+**Dokumen Terkait:** [Aturan Agen (`AGENTS.md`)](../AGENTS.md) · [Kebutuhan Bisnis (`PRD.md`)](PRD.md) · [Papan Eksekusi (`SPEC.md`)](SPEC.md) · [Arsitektur & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Sistem Desain UI (`DESIGN.md`)](DESIGN.md)
 
 ---
 
@@ -155,9 +155,11 @@ Memuat data terpadu 1 Tahun Anggaran untuk antarmuka 8 tab.
 
 | Method & Path | Request Payload / Query | Response & Guard Kunci |
 | :--- | :--- | :--- |
-| `GET /api/v1/programs?ta={tahun}` | Query opsional `ta`, `status` | `200` daftar `ProgramKerjaResource`. |
-| `POST /api/v1/programs`<br>`PUT /api/v1/programs/{id}` | `{ "tahun_anggaran": 2026, "kode_program": "PRG-2026-01", "nama_program": "...", "penanggung_jawab": "...", "target_output": "...", "capaian_persen": 60, "status_program": "BERJALAN", "keterangan": null }` | `201` / `200` `ProgramKerjaResource`. |
-| `DELETE /api/v1/programs/{id}` | — | Soft-delete; **`422`** jika masih ada `renja_kegiatan` aktif. |
+| `GET /api/v1/program-kerja?ta={tahun}` | Query opsional `ta`, `status`, `search` | `200` daftar `ProgramKerjaResource`. |
+| `POST /api/v1/program-kerja`<br>`PUT /api/v1/program-kerja/{id}` | `{ "tahun_anggaran": 2026, "kode_program": "PRG-2026-01", "nama_program": "...", "penanggung_jawab": "...", "target_output": "...", "capaian_persen": 60, "status_program": "BERJALAN", "keterangan": null }` | `201` / `200` `ProgramKerjaResource`. |
+| `DELETE /api/v1/program-kerja/{id}` | — | Soft-delete; **`422`** jika masih ada `renja_kegiatan` aktif. |
+| `GET /api/v1/renja?ta={tahun}` | Query opsional `ta`, `program_id`, `kelompok_anggaran`, `status`, `search` | `200` daftar `RenjaKegiatanResource`. |
+| `GET /api/v1/jadwal?ta={tahun}` | Query opsional `ta` | `200` `{ data: { scheduled: [...], unscheduled: [...] } }` terurut kronologis. |
 | `POST /api/v1/renja` | `{ "tahun_anggaran": 2026, "program_id": 1, "kode_kegiatan": "RJ-2026-01", "nama_kegiatan": "...", "kelompok_anggaran": "Non-Operasional", "tipe_kegiatan": "Rapat Biasa", "tanggal_kegiatan": "2026-05-20", "pagu": "25000000.00", "serapan": "10000000.00", "tahap_pencairan": "Terbit SPM", "status_kegiatan": "BERJALAN" }` | Set `pagu_semula = pagu`; jika `serapan > 0`, otomatis catat log awal ke `realisasi_logs` (`RecordRealisasiAction`). |
 | `PUT /api/v1/renja/{id}` | Sama seperti `POST` **tanpa** `pagu`/`pagu_semula`/`serapan` | `pagu` & `pagu_semula` diabaikan/ditolak (`422`) bila dikirim berubah; ubah jadwal `tanggal_kegiatan` didukung penuh. |
 | `DELETE /api/v1/renja/{id}` | — | Soft-delete; **`422`** jika `serapan > 0` atau ada log revisi/realisasi. |
