@@ -39,8 +39,8 @@
 | **2A** | Shell 8 Tab UI v4 (`Pages/Workspace/Index.vue`), token marun/slate + Dark Mode + Mode Paparan Pleno, `useActiveTahunAnggaran`, & integrasi UI Tab 7–8 Fase 1 | **Selesai** | `4638c20` |
 | **2B** | Backend Dimensi 1 (`program_kerja`) & Dimensi 2 (`renja_kegiatan`, `jadwal`), Policies, `RenjaArchiveGuardInterface`, penguncian pagu, & `bcmath` | **Selesai** | `432e2dc` |
 | **2C** | Frontend Dimensi 1 (Tab Program Kerja, `useProgramKerja.ts`, Form Modal & Archive Dialog) | **Selesai** | `346e891` |
-| **2D** | Frontend Dimensi 2 (Tab RENJA pagu terkunci & Tab Jadwal pintasan edit tanggal + multi-session sync test) | **Selesai** | *Commit 2D* |
-| **2E** | Audit Gerbang Fase 2 (Regresi Fase 1–2, Zero-CDN, Zero-LocalStorage, & SOLID Compliance) | **Berikutnya** | — |
+| **2D** | Frontend Dimensi 2 (Tab RENJA pagu terkunci & Tab Jadwal pintasan edit tanggal + multi-session sync test) | **Selesai** | `58de3ba` |
+| **2E** | Audit Gerbang Fase 2 (Regresi Fase 1–2, Zero-CDN, Zero-LocalStorage, & SOLID Compliance) | **Selesai** | Terverifikasi |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
