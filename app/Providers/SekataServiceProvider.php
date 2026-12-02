@@ -3,13 +3,18 @@
 namespace App\Providers;
 
 use App\Contracts\ClockInterface;
+use App\Contracts\QrRendererInterface;
 use App\Contracts\TransactionRunnerInterface;
 use App\Infrastructure\Clock\SystemClock;
 use App\Infrastructure\Database\SqliteImmediateTransactionRunner;
 use App\Infrastructure\Database\SqlitePragmaConfigurator;
+use App\Infrastructure\Qr\BaconQrRenderer;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class SekataServiceProvider extends ServiceProvider
@@ -19,6 +24,7 @@ class SekataServiceProvider extends ServiceProvider
         $this->app->singleton(SqlitePragmaConfigurator::class);
         $this->app->singleton(TransactionRunnerInterface::class, SqliteImmediateTransactionRunner::class);
         $this->app->singleton(ClockInterface::class, SystemClock::class);
+        $this->app->singleton(QrRendererInterface::class, BaconQrRenderer::class);
     }
 
     public function boot(): void
@@ -38,5 +44,49 @@ class SekataServiceProvider extends ServiceProvider
                 $configurator->configure($connections[$defaultName]);
             }
         }
+
+        $this->configureRateLimiters();
+    }
+
+    private function configureRateLimiters(): void
+    {
+        RateLimiter::for('login', function (Request $request): array {
+            $email = strtolower(trim((string) $request->input('email', '')));
+            $ip = (string) ($request->ip() ?? 'unknown');
+
+            $throttleResponse = function (Request $req, array $headers) {
+                $retryAfter = (int) ($headers['Retry-After'] ?? 60);
+
+                return response()->json([
+                    'message' => 'Terlalu banyak percobaan login. Silakan tunggu beberapa menit sebelum mencoba lagi.',
+                    'retry_after' => $retryAfter,
+                ], 429, $headers);
+            };
+
+            return [
+                Limit::perMinutes(15, 5)
+                    ->by('login-email-ip|'.$email.'|'.$ip)
+                    ->response($throttleResponse),
+                Limit::perMinutes(15, 30)
+                    ->by('login-ip-global|'.$ip)
+                    ->response($throttleResponse),
+            ];
+        });
+
+        RateLimiter::for('2fa', function (Request $request): Limit {
+            $userId = (string) ($request->user()?->id ?? 'guest');
+            $ip = (string) ($request->ip() ?? 'unknown');
+
+            return Limit::perMinutes(10, 10)
+                ->by('2fa|'.$userId.'|'.$ip)
+                ->response(function (Request $req, array $headers) {
+                    $retryAfter = (int) ($headers['Retry-After'] ?? 60);
+
+                    return response()->json([
+                        'message' => 'Terlalu banyak percobaan verifikasi 2FA. Coba lagi nanti.',
+                        'retry_after' => $retryAfter,
+                    ], 429, $headers);
+                });
+        });
     }
 }

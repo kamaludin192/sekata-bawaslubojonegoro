@@ -20,7 +20,7 @@ class SecurityHeadersAndBuildTest extends TestCase
 
     public function test_global_security_headers_and_strict_csp_are_applied(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/login');
 
         $response->assertStatus(200);
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -77,6 +77,10 @@ class SecurityHeadersAndBuildTest extends TestCase
         $this->assertIsArray($manifest);
         $this->assertArrayHasKey('resources/js/app.ts', $manifest);
         $this->assertArrayHasKey('resources/css/app.css', $manifest);
+        $this->assertArrayHasKey('resources/js/Pages/Auth/Login.vue', $manifest);
+        $this->assertArrayHasKey('resources/js/Pages/Auth/ChangePassword.vue', $manifest);
+        $this->assertArrayHasKey('resources/js/Pages/Auth/TwoFactorSetup.vue', $manifest);
+        $this->assertArrayHasKey('resources/js/Pages/Auth/TwoFactorChallenge.vue', $manifest);
 
         $builtFiles = File::allFiles(public_path('build/assets'));
         $fontNames = array_map(fn ($file) => $file->getFilename(), $builtFiles);

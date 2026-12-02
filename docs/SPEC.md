@@ -33,7 +33,9 @@
 | :---: | :--- | :---: | :--- |
 | **1A** | Stack Inertia CSR + Vue 3 + Vite IBM Plex, struktur SOLID, `SekataServiceProvider`, SQLite PRAGMA + `BEGIN IMMEDIATE`, `SecurityHeadersMiddleware`, `sekata:check-sqlite`, `useApiClient.ts` | **Selesai** | `a1ca708` |
 | **1B** | 9 PHP 8.2 Backed Enums, migrasi inti (`users` + `idx_users_single_active_admin`, `sessions`, `tahun_anggarans`, `rpd_targets`, `audit_logs`), model murni (`AuditLog` *append-only*), DTO + Actions, CLI `bootstrap-master` & `reset-2fa` | **Selesai** | `a1ca708` |
-| **1C** | Auth tertutup (`/login`), rotasi sandi (`/password/change`), 2FA TOTP (`BaconQrRenderer` + `last_totp_step` anti-replay), RBAC Policies dasar, CRUD `TahunAnggaran` + `AuditLog` + manajemen sesi (`logout-others`) | **Berikutnya** *(Chat Baru)* | — |
+| **1C** | Auth tertutup (`/login`), rotasi sandi (`/password/change`), 2FA TOTP (`BaconQrRenderer` + `last_totp_step` anti-replay), middleware pipeline, & UI Auth `shadcn-vue` | **Selesai** | *Commit 1C* |
+| **1D** | Policies RBAC, Actions manajemen user (`CreateUser`, `UpdateUser`, `ToggleActive`, `ResetSecurity`, `VerifyMasterReauth`), & API `/api/v1/*` Fase 1 | **Berikutnya** | — |
+| **1E** | Audit Gerbang Fase 1 (SOLID, Security, Zero-CDN, Route/Middleware audit) | Menunggu 1D | — |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
@@ -46,9 +48,9 @@
 
 **Checklist Test Wajib Fase 1 (`php artisan test` + build):**
 - [x] Test koneksi SQLite PRAGMA (`foreign_keys = 1`, `busy_timeout = 5000`) & *partial unique index* `idx_users_single_active_admin` menolak aktifnya `Admin` kedua.
-- [ ] Test login gagal berulang memicu lock (`email + IP`) tanpa mengunci `Master` secara global dari IP lain; akun `is_active = false` ditolak.
-- [ ] Test gerbang paksa `/password/change`, enrollment QR SVG TOTP + 8 recovery codes, blokir kode TOTP yang dipakai ulang pada step yang sama, dan konsumsi single-use recovery code.
-- [ ] Test penolakan API `/api/v1/*` bila belum lolos `password.changed` atau `2fa.verified`.
+- [x] Test login gagal berulang memicu lock (`email + IP`) tanpa mengunci `Master` secara global dari IP lain; akun `is_active = false` ditolak.
+- [x] Test gerbang paksa `/password/change`, enrollment QR SVG TOTP + 8 recovery codes, blokir kode TOTP yang dipakai ulang pada step yang sama, dan konsumsi single-use recovery code.
+- [x] Test penolakan API `/api/v1/*` bila belum lolos `password.changed` atau `2fa.verified`.
 - [ ] Test pembuatan user & `reset-security` menghasilkan sandi acak sekali tampil, mencabut `sessions` lama, dan memblokir penonaktifan `Master` aktif terakhir serta blokir `Admin` menyentuh `Master`.
 - [x] Test `vue-tsc --noEmit` & `npm run build` lulus 0 galat, tanpa URL CDN eksternal pada output `public/build/`.
 
