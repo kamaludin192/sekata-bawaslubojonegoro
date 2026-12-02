@@ -2,13 +2,13 @@
 
 **Tanggal:** 2026-12-01  
 **Proyek:** SEKATA — Bawaslu Kabupaten Bojonegoro  
-**Dokumen Terkait:** [Aturan Agen (`AGENTS.md`)](AGENTS.md) · [Kebutuhan Bisnis (`PRD.md`)](PRD.md) · [Papan Eksekusi (`SPEC.md`)](SPEC.md) · [Arsitektur & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Kontrak API (`API_SPEC.md`)](API_SPEC.md)
+**Dokumen Terkait:** [Aturan Agen (`AGENTS.md`)](../AGENTS.md) · [Kebutuhan Bisnis (`PRD.md`)](PRD.md) · [Papan Eksekusi (`SPEC.md`)](SPEC.md) · [Arsitektur & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Kontrak API (`API_SPEC.md`)](API_SPEC.md) · [Galeri Referensi UI (`references/README.md`)](references/README.md)
 
 ---
 
 ## 1. Gambaran Umum & Arsitektur Frontend (`Vue 3 + TypeScript + shadcn-vue`)
 
-Frontend SEKATA dibangun ulang dari prototipe HTML/JS statis (`index.html`, `login.html`, `verifikasi.html`, `assets/js/app.js`, [assets/css/main.css](../assets/css/main.css)) menggunakan **Inertia.js (CSR)** + **Vue 3 (`<script setup lang="ts">`)** + **TypeScript** + **`shadcn-vue`**, dikompilasi lokal via **Vite** ke `public/build/` tanpa CDN eksternal dan tanpa Node.js SSR daemon di Shared Hosting.
+Frontend SEKATA dibangun ulang dari prototipe HTML/JS statis (`index.html`, `login.html`, `verifikasi.html`, `assets/js/app.js`, [assets/css/main.css](../assets/css/main.css)) serta galeri tangkapan layar UI v4/v5 pada [docs/references/](references/README.md) menggunakan **Inertia.js (CSR)** + **Vue 3 (`<script setup lang="ts">`)** + **TypeScript** + **`shadcn-vue`**, dikompilasi lokal via **Vite** ke `public/build/` tanpa CDN eksternal dan tanpa Node.js SSR daemon di Shared Hosting.
 
 ```mermaid
 flowchart LR

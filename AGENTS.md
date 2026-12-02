@@ -21,7 +21,7 @@ Sebelum membuat migrasi, endpoint, atau komponen baru, selalu rujuk 5 dokumen ka
 2. `docs/SPEC.md` — Papan eksekusi bertahap (Fase 1–5) & checklist verifikasi Feature Test / build.
 3. `docs/ARCHITECTURE.md` — Skema SQLite, indeks, relasi ERD, serta peta folder SOLID Laravel & Vue 3.
 4. `docs/API_SPEC.md` — Kontrak rute Inertia & REST `/api/v1/*`, format JSON request/response, serta kode error.
-5. `docs/DESIGN.md` — Struktur 8 tab UI v4, token warna marun/slate, tipografi `IBM Plex`, Dark Mode, Mode Paparan Pleno, dan aturan `shadcn-vue`.
+5. `docs/DESIGN.md` — Struktur 8 tab UI v4, token warna marun/slate, tipografi `IBM Plex`, Dark Mode, Mode Paparan Pleno, dan aturan `shadcn-vue` (lihat acuan visual tangkapan layar pada `docs/references/`).
 
 **Aturan anti-halusinasi:** Dilarang mengarang nama tabel, kolom, status enum, atau kontrak URL yang bertentangan dengan 5 dokumen di atas. Jika ada detail yang belum tercantum, tanyakan atau catat asumsi secara eksplisit sebelum mengimplementasikan.
 
@@ -151,7 +151,7 @@ Terapkan middleware header global:
   6. Keputusan Pleno
   7. Manajemen Pengguna (sub-tab: Tahun Anggaran & Audit Log)
   8. Tautan & Cadangan (sub-bagian: Sesi Perangkat, Backup/Restore `.ZIP`, Riwayat Verifikasi QR)
-* Pertahankan tema warna **marun/slate**, font lokal **IBM Plex Sans** & **IBM Plex Mono**, **Dark Mode**, serta **Mode Paparan Pleno**.
+* Pertahankan tema warna **marun/slate**, font lokal **IBM Plex Sans** & **IBM Plex Mono**, **Dark Mode**, serta **Mode Paparan Pleno** (lihat galeri acuan visual di `docs/references/`).
 * Seluruh modal, dropdown, tabel interaktif, dan form wajib memakai komponen aksesibel `shadcn-vue` di `resources/js/Components/ui/` (dukungan keyboard, tombol `ESC`, label eksplisit, kontras terang/gelap aman) tanpa logika bisnis di dalam primitif UI.
 * Pisahkan arsitektur frontend menjadi `Components/layout/` (Sidebar 8 Tab, Topbar, DarkModeToggle, IdleWarningDialog), `Composables/*.ts` (`useApiClient.ts`, `useKurvaS.ts`, `useIdleSessionGuard.ts`), `Features/{ProgramKerja,Renja,Anggaran,Pleno,Backup}/`, dan entry Inertia tipis di `Pages/`.
 * **UX Ramah Keamanan:** Sediakan panduan visual jelas saat setup 2FA, tombol salin/cetak 8 *Recovery Codes* sekali klik, tampilan batas ukuran unggah `.ZIP` dari konfigurasi PHP server di UI Restore, serta notifikasi peringatan via `IdleWarningDialog` + `useIdleSessionGuard.ts` sebelum sesi *idle* 60 menit habis.

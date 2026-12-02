@@ -1,7 +1,7 @@
 # Papan Eksekusi & Spesifikasi Fase — SEKATA (`SPEC.md`)
 
 **Status Proyek:** Siap Eksekusi Bertahap (**Fase 1–5**)  
-**Referensi Utama:** [Aturan Agen (`AGENTS.md`)](AGENTS.md) · [Kebutuhan Bisnis (`PRD.md`)](PRD.md) · [Arsitektur & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Kontrak API (`API_SPEC.md`)](API_SPEC.md) · [Sistem Desain UI (`DESIGN.md`)](DESIGN.md)
+**Referensi Utama:** [Aturan Agen (`AGENTS.md`)](../AGENTS.md) · [Kebutuhan Bisnis (`PRD.md`)](PRD.md) · [Arsitektur & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Kontrak API (`API_SPEC.md`)](API_SPEC.md) · [Sistem Desain UI (`DESIGN.md`)](DESIGN.md)
 
 > **Catatan Penggunaan:** Dokumen ini adalah **papan eksekusi teknis** per fase beserta *checklist Feature Test* dan *Acceptance Criteria*. Kebutuhan bisnis terinci merujuk ke [PRD.md](PRD.md), skema & struktur SOLID ke [ARCHITECTURE.md](ARCHITECTURE.md), payload API ke [API_SPEC.md](API_SPEC.md), dan UI ke [DESIGN.md](DESIGN.md).
 
@@ -16,13 +16,13 @@
   * Ekstensi PHP wajib: `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `ctype`, `xml`, `bcmath`, `zip`, `gd`.
   * `DocumentRoot` diarahkan ke `public/` (disertai panduan isolasi di atas `public_html` + `.htaccess` penolak dotfiles/storage).
   * `CACHE_STORE=file`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database` (Cron cPanel `* * * * * cd /path/to/sekata && php artisan schedule:run >> /dev/null 2>&1`), `.user.ini` menaikkan batas unggah `.ZIP`, dan `npm run build` dijalankan di lokal/CI (tanpa Node.js di server).
-  * **Catatan Workstation Pengembang:** Saat spesifikasi disusun, `git`, `node`, dan `npm` sudah terpasang di Windows lokal, sedangkan **PHP ≥ 8.2 + Composer perlu dipasang lebih dulu** sebelum memulai Fase 1.
+  * **Status Workstation Pengembang:** `PHP 8.4.28` (Laragon + 11 ekstensi wajib), `Composer 2.11.3`, `Node.js v24.19.0`, `npm 11.17.0`, `Git 2.55.0`, serta kerangka awal `Laravel 13.45.0` sudah terpasang dan siap pada branch `feat/laravel-fase-1`.
 
 ---
 
 ## 2. Papan Eksekusi Bertahap & Checklist Verifikasi (*Fase 1–5*)
 
-Aturan keras [AGENTS.md](AGENTS.md): kerjakan berurutan; jangan melangkah ke fase berikutnya sebelum seluruh checklist kode dan test pada fase aktif lulus 100%.
+Aturan keras [AGENTS.md](../AGENTS.md): kerjakan berurutan; jangan melangkah ke fase berikutnya sebelum seluruh checklist kode dan test pada fase aktif lulus 100%.
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**

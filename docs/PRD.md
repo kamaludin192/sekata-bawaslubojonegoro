@@ -7,7 +7,7 @@
 **Basis Arsitektur:** Laravel (PHP ≥ 8.2) + Inertia.js (CSR) + Vue 3 + TypeScript + shadcn-vue + Hybrid REST API (`/api/v1/*`) + SQLite  
 **Target Infrastruktur Awal:** Shared Hosting (Fase Sementara, Siap Migrasi ke VPS + Cloudflare Zero Trust)  
 **Salinan Google Docs:** [Business Requirements Document (BRD) — SEKATA](https://docs.google.com/document/d/1TE_DSvvpHcCrEPMzpqZFDaLmT42FDdS1u32OXUkT82A/edit)  
-**Dokumen Terkait:** [Papan Eksekusi (`SPEC.md`)](SPEC.md) · [Arsitektur Sistem & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Kontrak API (`API_SPEC.md`)](API_SPEC.md) · [Sistem Desain UI (`DESIGN.md`)](DESIGN.md)
+**Dokumen Terkait:** [Aturan Agen (`AGENTS.md`)](../AGENTS.md) · [Papan Eksekusi (`SPEC.md`)](SPEC.md) · [Arsitektur Sistem & DB (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [Kontrak API (`API_SPEC.md`)](API_SPEC.md) · [Sistem Desain UI (`DESIGN.md`)](DESIGN.md)
 
 ---
 
