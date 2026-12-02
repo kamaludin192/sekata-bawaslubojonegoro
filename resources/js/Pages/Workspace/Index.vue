@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import AppShellLayout from '@/Components/layout/AppShellLayout.vue';
+import ProgramKerjaTab from '@/Features/ProgramKerja/ProgramKerjaTab.vue';
 import ManajemenPenggunaTab from '@/Features/Users/ManajemenPenggunaTab.vue';
 import TautanBackupTab from '@/Features/Backup/TautanBackupTab.vue';
 import PhasePlaceholderTab from '@/Features/Workspace/PhasePlaceholderTab.vue';
@@ -64,11 +65,9 @@ function selectTab(tabId: WorkspaceTabId): void {
             ]"
         />
 
-        <PhasePlaceholderTab
+        <ProgramKerjaTab
             v-else-if="activeTab === 'program'"
-            title="Dimensi 1 — Program Kerja Kelembagaan"
-            phase-label="Dijadwalkan pada Sub-Tahap 2C"
-            description="Pengelolaan sasaran strategis program kerja, capaian 0–100%, serta arsip aman (SoftDeletes) dengan validasi relasi RENJA aktif."
+            :permissions="permissions"
         />
 
         <PhasePlaceholderTab

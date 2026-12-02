@@ -37,8 +37,9 @@
 | **1D** | Policies RBAC, Actions manajemen user (`CreateUser`, `UpdateUser`, `ToggleActive`, `ResetSecurity`, `VerifyMasterReauth`), & API `/api/v1/*` Fase 1 | **Selesai** | `8881ef9` |
 | **1E** | Audit Gerbang Fase 1 (SOLID, Security, Zero-CDN, Route/Middleware audit) | **Selesai** | `51be46b` |
 | **2A** | Shell 8 Tab UI v4 (`Pages/Workspace/Index.vue`), token marun/slate + Dark Mode + Mode Paparan Pleno, `useActiveTahunAnggaran`, & integrasi UI Tab 7–8 Fase 1 | **Selesai** | `4638c20` |
-| **2B** | Backend Dimensi 1 (`program_kerja`) & Dimensi 2 (`renja_kegiatan`, `jadwal`), Policies, `RenjaArchiveGuardInterface`, penguncian pagu, & `bcmath` | **Selesai** | *Commit 2B* |
-| **2C** | Frontend Dimensi 1 (Tab Program Kerja, `useProgramKerja.ts`, Form Modal & Archive Dialog) | **Berikutnya** | — |
+| **2B** | Backend Dimensi 1 (`program_kerja`) & Dimensi 2 (`renja_kegiatan`, `jadwal`), Policies, `RenjaArchiveGuardInterface`, penguncian pagu, & `bcmath` | **Selesai** | `432e2dc` |
+| **2C** | Frontend Dimensi 1 (Tab Program Kerja, `useProgramKerja.ts`, Form Modal & Archive Dialog) | **Selesai** | *Commit 2C* |
+| **2D** | Frontend Dimensi 2 (Tab RENJA pagu terkunci & Tab Jadwal pintasan edit tanggal + multi-session sync test) | **Berikutnya** | — |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
@@ -63,7 +64,7 @@
 **Deliverables Implementasi:**
 - [x] Implementasi `resources/css/app.css`, `Components/ui/` (`shadcn-vue` murni tanpa logika bisnis), `Components/layout/` (Sidebar 8 Tab, Topbar + TA selector, `DarkModeToggle`, `Mode Paparan Pleno`, `IdleWarningDialog`), serta `Composables/useApiClient.ts` & `useIdleSessionGuard.ts` (pembersihan seluruh `localStorage` bisnis selain `sekata_dark_mode`).
 - [ ] Halaman Inertia `Pages/Auth/*` (dengan `#loginIntroCurtain` bebas simulasi offline) dan `Pages/Workspace/Index.vue` + endpoint per domain Fase 2 (Tab 7–8 tersambung; `/api/v1/bootstrap` agregat dilanjutkan pada Fase 3).
-- [ ] Dimensi 1 (`Features/ProgramKerja/`): CRUD Program Kerja + *SoftDeletes guard* (ditolak jika punya RENJA aktif).
+- [x] Dimensi 1 (`Features/ProgramKerja/`): CRUD Program Kerja + *SoftDeletes guard* (ditolak jika punya RENJA aktif).
 - [ ] Dimensi 2 (`Features/Renja/`): Tambah & Edit Rincian RENJA (**kolom `pagu` & `pagu_semula` terkunci read-only**), filter, sinkronisasi tab **Jadwal** + pintasan lengkapi tanggal, dan *SoftDeletes guard* RENJA.
 
 **Checklist Test Wajib Fase 2:**

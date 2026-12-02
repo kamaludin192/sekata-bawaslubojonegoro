@@ -83,3 +83,20 @@ export interface DeviceSessionItem {
     last_activity: string;
     is_current: boolean;
 }
+
+export type ProgramStatus = 'PERENCANAAN' | 'BERJALAN' | 'TERCAPAI' | 'PERLU ATENSI';
+
+export interface ProgramKerjaItem {
+    id: number;
+    tahun_anggaran: number;
+    kode_program: string;
+    nama_program: string;
+    penanggung_jawab: string;
+    target_output: string;
+    capaian_persen: number;
+    status_program: ProgramStatus;
+    keterangan: string | null;
+    renja_count: number;
+    created_at: string | null;
+    updated_at: string | null;
+}
