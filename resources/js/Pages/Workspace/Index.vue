@@ -8,7 +8,8 @@ import ProgramKerjaTab from '@/Features/ProgramKerja/ProgramKerjaTab.vue';
 import RenjaTab from '@/Features/Renja/RenjaTab.vue';
 import ManajemenPenggunaTab from '@/Features/Users/ManajemenPenggunaTab.vue';
 import TautanBackupTab from '@/Features/Backup/TautanBackupTab.vue';
-import PhasePlaceholderTab from '@/Features/Workspace/PhasePlaceholderTab.vue';
+import NotulenTab from '@/Features/Pleno/NotulenTab.vue';
+import KeputusanPlenoTab from '@/Features/Pleno/KeputusanPlenoTab.vue';
 import type { WorkspacePermissions, WorkspaceTabId } from '@/types/sekata';
 
 const props = defineProps<{
@@ -77,18 +78,14 @@ function selectTab(tabId: WorkspaceTabId): void {
             :permissions="permissions"
         />
 
-        <PhasePlaceholderTab
+        <NotulenTab
             v-else-if="activeTab === 'notulen'"
-            title="Dimensi 3 — Notulen & Lembar Pleno"
-            phase-label="Dijadwalkan pada Fase 4"
-            description="Pencatatan usulan rapat, himpunan Lembar Pleno, pengesahan khusus Master menjadi Keputusan Pleno, dan ekspor .DOC ber-QR PNG inline."
+            :permissions="permissions"
         />
 
-        <PhasePlaceholderTab
+        <KeputusanPlenoTab
             v-else-if="activeTab === 'pleno'"
-            title="Dimensi 3 — Register Keputusan Pleno & Bukti Privat"
-            phase-label="Dijadwalkan pada Fase 4"
-            description="Instruksi rapat pleno, penugasan pelaksana, unggah & streaming lampiran bukti privat (PDF/JPG/PNG maksimal 10 MB), serta pembukaan kembali (reopen) khusus Master."
+            :permissions="permissions"
         />
 
         <ManajemenPenggunaTab

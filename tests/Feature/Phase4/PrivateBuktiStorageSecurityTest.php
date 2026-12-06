@@ -25,6 +25,9 @@ class PrivateBuktiStorageSecurityTest extends TestCase
     {
         File::deleteDirectory(storage_path('app/private/bukti_pleno'));
 
+        // sekata:check-sqlite requires the private bukti root to exist.
+        File::ensureDirectoryExists(storage_path('app/private/bukti_pleno'));
+
         parent::tearDown();
     }
 

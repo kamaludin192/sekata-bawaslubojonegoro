@@ -232,3 +232,60 @@ export interface ExecutiveSummaryPayload {
 export interface ImportRenjaResult {
     imported_count: number;
 }
+
+export type StatusLembar = 'DICATAT NOTULEN' | 'TERHIMPUN LEMBAR PLENO' | 'MASUK PLENO';
+
+export type StatusPleno = 'BELUM SELESAI' | 'PROSES' | 'SELESAI';
+
+export interface NotulenItem {
+    id: number;
+    tahun_anggaran: number;
+    kode_butir: string;
+    nomor_lembar: string;
+    tanggal_catat: string | null;
+    pengusul_nama: string;
+    jabatan_pengusul: string;
+    pokok_bahasan: string;
+    catatan_notulen: string;
+    status_lembar: StatusLembar;
+    keputusan_count: number;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface PelaksanaSummary {
+    id: number;
+    nama_lengkap: string;
+    jabatan: string;
+}
+
+export interface KeputusanPlenoItem {
+    id: number;
+    kode_pleno: string;
+    tahun_anggaran: number;
+    notulen_id: number | null;
+    asal_usulan: string | null;
+    nomor_sidang: string;
+    tanggal_rapat: string | null;
+    isi_keputusan: string;
+    pelaksana_id: number;
+    pelaksana: PelaksanaSummary | null;
+    tenggat_waktu: string | null;
+    status_tindak_lanjut: StatusPleno;
+    has_lampiran_bukti: boolean;
+    lampiran_original_name: string | null;
+    lampiran_mime: string | null;
+    catatan_penyelesaian: string | null;
+    is_mine: boolean;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface PelaksanaLookupItem {
+    id: number;
+    nama_lengkap: string;
+    jabatan: string;
+    email: string;
+    role: UserRole;
+    is_active: boolean;
+}
