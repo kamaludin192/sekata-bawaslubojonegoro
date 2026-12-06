@@ -125,4 +125,10 @@ Route::middleware(['auth', 'active', 'password.changed', '2fa.verified'])->group
     Route::post('/pleno/{pleno}/tindak-lanjut', [KeputusanPlenoController::class, 'tindakLanjut'])
         ->whereNumber('pleno')
         ->name('api.v1.pleno.tindak-lanjut');
+    Route::post('/pleno/{pleno}/bukti', [KeputusanPlenoController::class, 'uploadBukti'])
+        ->whereNumber('pleno')
+        ->name('api.v1.pleno.bukti.store');
+    Route::get('/pleno/{pleno}/bukti', [KeputusanPlenoController::class, 'downloadBukti'])
+        ->whereNumber('pleno')
+        ->name('api.v1.pleno.bukti.download');
 });

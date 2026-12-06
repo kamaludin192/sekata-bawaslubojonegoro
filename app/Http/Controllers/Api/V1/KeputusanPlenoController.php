@@ -7,23 +7,29 @@ use App\Actions\Pleno\CreateKeputusanPlenoAction;
 use App\Actions\Pleno\ReopenKeputusanPlenoAction;
 use App\Actions\Pleno\ReportPlenoProgressAction;
 use App\Actions\Pleno\UpdateKeputusanPlenoAction;
+use App\Actions\Pleno\UploadBuktiPlenoAction;
+use App\Contracts\PrivateBuktiStorageInterface;
 use App\Data\Pleno\ArchiveKeputusanPlenoData;
 use App\Data\Pleno\CreateKeputusanPlenoData;
 use App\Data\Pleno\ReopenKeputusanPlenoData;
 use App\Data\Pleno\ReportPlenoProgressData;
 use App\Data\Pleno\UpdateKeputusanPlenoData;
+use App\Data\Pleno\UploadBuktiPlenoData;
 use App\Enums\StatusPleno;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ReopenKeputusanPlenoRequest;
 use App\Http\Requests\Api\V1\ReportPlenoProgressRequest;
 use App\Http\Requests\Api\V1\StoreKeputusanPlenoRequest;
 use App\Http\Requests\Api\V1\UpdateKeputusanPlenoRequest;
+use App\Http\Requests\Api\V1\UploadBuktiPlenoRequest;
 use App\Http\Resources\KeputusanPlenoResource;
 use App\Models\KeputusanPleno;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class KeputusanPlenoController extends Controller
 {
@@ -187,5 +193,64 @@ class KeputusanPlenoController extends Controller
             'message' => 'Laporan tindak lanjut berhasil dicatat.',
             'data' => new KeputusanPlenoResource($updated),
         ]);
+    }
+
+    public function uploadBukti(
+        UploadBuktiPlenoRequest $request,
+        KeputusanPleno $pleno,
+        UploadBuktiPlenoAction $uploadBukti,
+    ): JsonResponse {
+        Gate::authorize('uploadBukti', $pleno);
+
+        /** @var UploadedFile $file */
+        $file = $request->file('file');
+
+        $updated = $uploadBukti->execute(new UploadBuktiPlenoData(
+            actor: $request->user(),
+            keputusanPleno: $pleno,
+            file: $file,
+            ipAddress: (string) ($request->ip() ?? '127.0.0.1'),
+            userAgent: $request->userAgent(),
+        ));
+
+        $updated->load('pelaksana:id,nama_lengkap,jabatan');
+
+        return response()->json([
+            'message' => 'Lampiran bukti berhasil diunggah.',
+            'data' => new KeputusanPlenoResource($updated),
+        ], 201);
+    }
+
+    public function downloadBukti(
+        Request $request,
+        KeputusanPleno $pleno,
+        PrivateBuktiStorageInterface $buktiStorage,
+    ): StreamedResponse {
+        Gate::authorize('downloadBukti', $pleno);
+
+        abort_if(
+            $pleno->lampiran_bukti === null,
+            404,
+            'Keputusan Pleno ini belum memiliki lampiran bukti.',
+        );
+
+        $downloadName = $pleno->lampiran_original_name ?? basename((string) $pleno->lampiran_bukti);
+        $mimeType = $pleno->lampiran_mime ?? 'application/octet-stream';
+
+        $response = $buktiStorage->streamResponse(
+            (string) $pleno->lampiran_bukti,
+            (string) $downloadName,
+            $mimeType,
+        );
+
+        if ($request->query('download') === '1') {
+            $safeName = str_replace(['"', "\r", "\n"], '', (string) $downloadName);
+            $response->headers->set(
+                'Content-Disposition',
+                'attachment; filename="'.$safeName.'"; filename*=UTF-8\'\''.rawurlencode($safeName),
+            );
+        }
+
+        return $response;
     }
 }

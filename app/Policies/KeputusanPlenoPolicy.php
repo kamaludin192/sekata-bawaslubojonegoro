@@ -65,6 +65,29 @@ class KeputusanPlenoPolicy
             && $keputusanPleno->status_tindak_lanjut !== StatusPleno::Selesai;
     }
 
+    /**
+     * Uploading evidence follows the progress-reporting assignment:
+     * Master everywhere; Admin/User only on their own assignment while
+     * the item is not SELESAI (the Action re-checks with a 422).
+     */
+    public function uploadBukti(User $actor, KeputusanPleno $keputusanPleno): bool
+    {
+        return $this->reportProgress($actor, $keputusanPleno);
+    }
+
+    /**
+     * Streaming evidence: Master and Admin may view any item; User only
+     * their own assignment.
+     */
+    public function downloadBukti(User $actor, KeputusanPleno $keputusanPleno): bool
+    {
+        if (in_array($actor->role, [UserRole::Master, UserRole::Admin], true)) {
+            return true;
+        }
+
+        return $keputusanPleno->pelaksana_id === $actor->id;
+    }
+
     public function restore(User $actor, KeputusanPleno $keputusanPleno): bool
     {
         return false;

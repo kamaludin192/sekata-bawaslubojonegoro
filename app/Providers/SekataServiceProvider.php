@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\ClockInterface;
+use App\Contracts\PrivateBuktiStorageInterface;
 use App\Contracts\QrRendererInterface;
 use App\Contracts\RenjaArchiveGuardInterface;
 use App\Contracts\TransactionRunnerInterface;
@@ -11,6 +12,7 @@ use App\Infrastructure\Clock\SystemClock;
 use App\Infrastructure\Database\SqliteImmediateTransactionRunner;
 use App\Infrastructure\Database\SqlitePragmaConfigurator;
 use App\Infrastructure\Qr\BaconQrRenderer;
+use App\Infrastructure\Storage\LocalPrivateBuktiStorage;
 use App\Models\AuditLog;
 use App\Models\KeputusanPleno;
 use App\Models\NotulenLembarPleno;
@@ -49,6 +51,7 @@ class SekataServiceProvider extends ServiceProvider
         $this->app->singleton(ClockInterface::class, SystemClock::class);
         $this->app->singleton(QrRendererInterface::class, BaconQrRenderer::class);
         $this->app->singleton(RenjaArchiveGuardInterface::class, StrictRenjaArchiveGuard::class);
+        $this->app->singleton(PrivateBuktiStorageInterface::class, LocalPrivateBuktiStorage::class);
     }
 
     public function boot(): void
