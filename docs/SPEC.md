@@ -27,7 +27,7 @@
 > 2. **Jangan lanjut ke sub-prompt berikutnya jika tes masih merah** — gerbang wajib: `php artisan test` lulus 100%, `npx vue-tsc --noEmit` (jika menyentuh TS/Vue), dan `npm run build` bebas error.
 > 3. **Wajib `git commit` di akhir setiap sub-prompt** sebagai titik *rollback* aman bila terjadi regresi.
 
-### Log Checkpoint Sub-Prompt (`feat/laravel-fase-1`)
+### Log Checkpoint Sub-Prompt (`feat/laravel-fase-1`; Fase 3 di `feat/laravel-fase-3`)
 
 | Sub-Prompt | Ruang Lingkup | Status | Commit Titik Rollback |
 | :---: | :--- | :---: | :--- |
@@ -41,6 +41,8 @@
 | **2C** | Frontend Dimensi 1 (Tab Program Kerja, `useProgramKerja.ts`, Form Modal & Archive Dialog) | **Selesai** | `346e891` |
 | **2D** | Frontend Dimensi 2 (Tab RENJA pagu terkunci & Tab Jadwal pintasan edit tanggal + multi-session sync test) | **Selesai** | `58de3ba` |
 | **2E** | Audit Gerbang Fase 2 (Regresi Fase 1–2, Zero-CDN, Zero-LocalStorage, & SOLID Compliance) | **Selesai** | Terverifikasi |
+| **3A–3D** | Dimensi 4 (Anggaran & Kurva-S): Revisi POK atomik `BEGIN IMMEDIATE` + `revisi_pagu_logs`, `rpd_targets` monoton naik, `RecordRealisasiAction` (koreksi turun, `bcmath` skala 2) + seed `realisasi_logs` awal, `CalculateKurvaSAction` + `useKurvaS.ts`, Impor/Ekspor `.XLSX` RENJA server-side (`PhpSpreadsheet`, *insert-only* atomik), `Features/Anggaran/` (Ringkasan Eksekutif + Kurva-S Chart.js lokal, modal Revisi POK/RPD/Realisasi, impor–ekspor) & `StrictRenjaArchiveGuard` | **Selesai** | `001f1ec` |
+| **3E** | Audit Gerbang Fase 3 (Regresi Fase 1–3: `php artisan test` 56/56 lulus dengan `PHPRC=.runtime/php`, `vue-tsc --noEmit` 0 galat, `npm run build` hijau & Zero-CDN runtime, audit tanpa `float` uang / tanpa `localStorage` bisnis) | **Selesai** | Terverifikasi |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
