@@ -1,0 +1,9 @@
+# SEKATA: the private storage tree (SQLite database, bukti pleno, backups)
+# must never be served by Apache, even under a misconfigured DocumentRoot.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order Allow,Deny
+    Deny from all
+</IfModule>

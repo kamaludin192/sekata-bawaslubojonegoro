@@ -19,6 +19,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // VPS + Cloudflare Zero Trust readiness (NFR-05): trust proxies only
+        // when TRUSTED_PROXIES is explicitly configured for the environment.
+        $trustedProxies = trim((string) env('TRUSTED_PROXIES', ''));
+        if ($trustedProxies !== '') {
+            $proxies = array_values(array_filter(array_map('trim', explode(',', $trustedProxies))));
+            $middleware->trustProxies(at: $proxies === ['*'] ? '*' : $proxies);
+        }
+
         $middleware->append(SecurityHeadersMiddleware::class);
         $middleware->web(append: [
             HandleInertiaRequests::class,

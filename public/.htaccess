@@ -23,3 +23,15 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# SEKATA: never serve configuration, dotfiles, or database artifacts from the
+# webroot, even if DocumentRoot is misconfigured above public/.
+<FilesMatch "(^\.|\.sqlite$|\.sqlite3$|\.log$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -1,0 +1,15 @@
+; SEKATA — contoh konfigurasi PHP untuk Shared Hosting (RSK-03).
+;
+; Salin berkas ini menjadi `.user.ini` di samping index.php (DocumentRoot)
+; HANYA bila PHP berjalan sebagai FPM/CGI pada provider Anda. Bila PHP berjalan
+; sebagai modul Apache (mod_php), gunakan nilai yang sama melalui .htaccess
+; (php_value) atau panel MultiPHP INI Editor cPanel.
+;
+; Batas ini harus lebih besar dari ukuran maksimum arsip Backup .ZIP yang
+; realistis untuk satu Kabupaten, sekaligus tetap wajar untuk hosting bersama.
+
+upload_max_filesize = 64M
+post_max_size = 64M
+max_execution_time = 300
+max_input_time = 300
+memory_limit = 512M
