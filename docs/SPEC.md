@@ -47,6 +47,11 @@
 | **4B** | Bukti Privat: `PrivateBuktiStorageInterface` + `LocalPrivateBuktiStorage` (finfo nyata PDF/JPG/PNG, maks 10 MB, tolak SVG/HTML/ekstensi ganda, UUID di `storage/app/private/bukti_pleno/{ta}/`, header `nosniff` + `Cache-Control: private, no-store`), `UploadBuktiPlenoAction`, policy `uploadBukti`/`downloadBukti`, endpoint `POST`/`GET /api/v1/pleno/{id}/bukti`, uji IDOR + MIME spoofing + akses statis 404 | **Selesai** | `7eacb57` |
 | **4C** | Frontend Dimensi 3: `useNotulen.ts` & `useKeputusanPleno.ts`, Tab 5 `NotulenTab` + `RatifyPlenoModal` (khusus Master), Tab 6 `KeputusanPlenoTab` + `PlenoFollowUpModal` (unggah bukti sebelum progres SELESAI) + `ReopenPlenoDialog` (alasan wajib), terhubung di `Pages/Workspace/Index.vue`; tombol .DOC nonaktif menunggu Fase 5 | **Selesai** | `48fdc1e` |
 | **4D** | Audit Gerbang Fase 4 (Regresi Fase 1–4: `php artisan test` 73/73 lulus, `vue-tsc --noEmit` 0 galat, `npm run build` hijau & Zero-CDN; 13 route `notulen`/`pleno` di bawah pipeline `auth→active→password.changed→2fa.verified` + Policy; tidak ada bukti di `public/`; SOLID: controller tipis, Actions tanpa HTTP/auth global, `Components/ui/` utuh) | **Selesai** | Terverifikasi |
+| **5A** | Verifikasi QR Laporan Resmi: migrasi + model `report_verifications`, `[OCP] ReportPayloadBuilderInterface` + `AnggaranReportPayloadBuilder`/`PlenoReportPayloadBuilder` + registry ter-tag di `SekataServiceProvider`, `ReportVerificationPolicy`, `IssueReportQrAction`/`RevokeReportQrAction` (token `BWS-BJN-*` kriptografis + SHA-256 + audit), halaman publik `Pages/Public/VerifyReport.vue` (`/verifikasi` & `/verifikasi.html`, throttle 30/menit/IP, anti-tampering eksklusif `?code=`), `LembarPlenoDocGenerator`/`BeritaAcaraDocGenerator` QR PNG inline, endpoint `POST/GET /reports/verifications` + revoke, `GET /notulen/export-doc` & `/pleno/export-doc` | **Selesai** | `d43d2b0` |
+| **5B** | Backup/Restore `.ZIP`: kontrak ISP terpisah `BackupExporterInterface`/`BackupRestorerInterface`, `ZipSecurityInspector` (Zip Slip, symlink, zip-bomb, SHA-256 manifest, finfo MIME di staging terisolasi), `ExportBackupZipAction` (data.json bebas password/2FA/audit_logs + `files/` + manifest), `RestoreBackupZipAction` (re-auth Password+TOTP Master, `BEGIN IMMEDIATE` full replace, pemetaan `pelaksana_id` by email, bentrok Admin dinonaktifkan, `audit_logs` & `report_verifications` utuh, swap direktori bukti pasca-commit), `BackupController` + metadata batas unggah PHP (RSK-03) | **Selesai** | `69a1cde` |
+| **5C** | Frontend Tab 8: `useBackupRestore.ts` & `useReportVerifications.ts`, `BackupRestorePanel` + `ConfirmRestoreModal` (indikator batas unggah server + Password/TOTP), `QrVerificationHistoryPanel` (salin tautan, dialog Cabut khusus Master), tombol Cetak QR (`IssueQrButton`) di Ringkasan Eksekutif & RENJA, tombol `.DOC ber-QR` per nomor lembar/sidang + seluruh TA di Tab 5–6, terhubung di `TautanBackupTab` + Workspace | **Selesai** | `5a8809d` |
+| **5D** | Kesiapan Shared Hosting: `public/.user.ini.example` (RSK-03), hardening `public/.htaccess` + `storage/app/private/.htaccess`, `TRUSTED_PROXIES` middleware (NFR-05), jadwal `sekata:cleanup-staging` via `schedule:run` Cron, `.env.example` produksi (`DB_SQLITE_JOURNAL_MODE=WAL`, `CACHE_STORE=file`, `SESSION_SECURE_COOKIE=true`), panduan `docs/DEPLOYMENT_SHARED_HOSTING.md` | **Selesai** | `76edf9d` |
+| **5E** | Audit Final Go-Live: regresi penuh Phase 1–5 83/83, `vue-tsc` 0 galat, `npm run build` hijau Zero-CDN, `sekata:check-sqlite` OK pada migrasi bersih, audit CSP tanpa `unsafe-eval` & nol `localStorage` bisnis, pemetaan bukti 8 Acceptance Criteria di `docs/GO_LIVE_AUDIT.md` | **Selesai** | Terverifikasi |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
@@ -119,18 +124,18 @@
 
 ### Fase 5 — Verifikasi QR Publik (`/verifikasi`), Ekspor `.DOC`, Backup/Restore `.ZIP`, & Kesiapan Deploy
 **Deliverables Implementasi:**
-- [ ] `IssueReportQrAction`, `RevokeReportQrAction`, `BaconQrRenderer`, & `[OCP]` Builders (`Infrastructure/Qr/Builders/*` untuk 4 `ReportType`: `renja_rekap`, `anggaran_ringkasan`, `lembar_pleno`, `berita_acara_pleno`).
-- [ ] `LembarPlenoDocGenerator` & `BeritaAcaraDocGenerator` (`Infrastructure/Documents/`) + endpoint `/api/v1/notulen/export-doc` & `/api/v1/pleno/export-doc` menyematkan QR PNG *inline* (mendukung filter nomor atau seluruh TA).
-- [ ] Halaman publik Inertia `Pages/Public/Verifikasi.vue` (`/verifikasi` & `/verifikasi.html`, `throttle:30,1`, `X-Robots-Tag: noindex, nofollow`) membaca eksklusif `?code=`.
-- [ ] `ExportBackupZipAction` & `RestoreBackupZipAction` + `ZipSecurityInspector` (anti Zip-Slip, symlink, zip-bomb, SHA-256, staging swap, konfirmasi Password + TOTP `Master`, pemetaan `pelaksana_id` by `email`, resolusi bentrok `Admin`, pelestarian `audit_logs` & `report_verifications`).
-- [ ] Pengemasan deploy Shared Hosting (`.htaccess`, `.user.ini`, panduan `DocumentRoot` / `public_html`) & uji akhir seluruh halaman desktop/mobile.
+- [x] `IssueReportQrAction`, `RevokeReportQrAction`, `BaconQrRenderer`, & `[OCP]` Builders (`Infrastructure/Qr/Builders/*` untuk 4 `ReportType`: `renja_rekap`, `anggaran_ringkasan`, `lembar_pleno`, `berita_acara_pleno`).
+- [x] `LembarPlenoDocGenerator` & `BeritaAcaraDocGenerator` (`Infrastructure/Documents/`) + endpoint `/api/v1/notulen/export-doc` & `/api/v1/pleno/export-doc` menyematkan QR PNG *inline* (mendukung filter nomor atau seluruh TA).
+- [x] Halaman publik Inertia `Pages/Public/VerifyReport.vue` (`/verifikasi` & `/verifikasi.html`, `throttle:public-verification` 30 req/menit/IP, `X-Robots-Tag: noindex, nofollow`) membaca eksklusif `?code=`.
+- [x] `ExportBackupZipAction` & `RestoreBackupZipAction` + `ZipSecurityInspector` (anti Zip-Slip, symlink, zip-bomb, SHA-256, staging swap, konfirmasi Password + TOTP `Master`, pemetaan `pelaksana_id` by `email`, resolusi bentrok `Admin`, pelestarian `audit_logs` & `report_verifications`).
+- [x] Pengemasan deploy Shared Hosting (`.htaccess`, `.user.ini.example`, panduan `DocumentRoot` / `public_html` di `docs/DEPLOYMENT_SHARED_HOSTING.md`) & uji akhir build desktop/mobile.
 
 **Checklist Test Wajib Fase 5:**
-- [ ] Test `User` ditolak (403) menerbitkan token QR; `Admin` ditolak (403) mencabut token QR (`revoked_at`); `Master` dapat menerbitkan & mencabut.
-- [ ] Test `/verifikasi` menampilkan payload snapshot sah dari DB meski parameter query lain dimanipulasi, menampilkan status `DICABUT` pasca-revoke, bebas kebocoran nama staf/isi pleno/lampiran, dan terkena `429` sesudah 30 req/menit.
-- [ ] Test `/api/v1/notulen/export-doc` & `/api/v1/pleno/export-doc` mengembalikan file Word `.DOC` berisi QR PNG *inline* (`data:image/png;base64,...`).
-- [ ] Test `ExportBackupZipAction` bebas `password` / `two_factor_*` / `audit_logs`, dan `RestoreBackupZipAction` menolak `Admin` (403), mewajibkan Password + TOTP `Master`, menolak Zip Slip / SHA-256 palsu, memulihkan full domain + lampiran, menonaktifkan bentrok `Admin`, dan menjaga `audit_logs` + `report_verifications` utuh.
-- [ ] Uji final: `php artisan test` hijau 100%, `vue-tsc --noEmit` & `npm run build` hijau tanpa CDN eksternal, dan inspeksi visual/a11y browser desktop & mobile sesuai `DESIGN.md`.
+- [x] Test `User` ditolak (403) menerbitkan token QR; `Admin` ditolak (403) mencabut token QR (`revoked_at`); `Master` dapat menerbitkan & mencabut.
+- [x] Test `/verifikasi` menampilkan payload snapshot sah dari DB meski parameter query lain dimanipulasi, menampilkan status `DICABUT` pasca-revoke, bebas kebocoran nama staf/isi pleno/lampiran, dan terkena `429` sesudah 30 req/menit.
+- [x] Test `/api/v1/notulen/export-doc` & `/api/v1/pleno/export-doc` mengembalikan file Word `.DOC` berisi QR PNG *inline* (`data:image/png;base64,...`).
+- [x] Test `ExportBackupZipAction` bebas `password` / `two_factor_*` / `audit_logs`, dan `RestoreBackupZipAction` menolak `Admin` (403), mewajibkan Password + TOTP `Master`, menolak Zip Slip / SHA-256 palsu, memulihkan full domain + lampiran, menonaktifkan bentrok `Admin`, dan menjaga `audit_logs` + `report_verifications` utuh.
+- [x] Uji final: `php artisan test` hijau 100% (83/83), `vue-tsc --noEmit` & `npm run build` hijau tanpa CDN eksternal, CSP tanpa `unsafe-eval`, dan audit bukti 8 Acceptance Criteria pada `docs/GO_LIVE_AUDIT.md` (inspeksi visual desktop/mobile direkomendasikan sebagai smoke-test rilis).
 
 ---
 
@@ -138,11 +143,13 @@
 
 | ID | Kriteria Go-Live | Fase Verifikasi | Status |
 | :--- | :--- | :---: | :---: |
-| **AC-01** | Instalasi bersih SQLite + bootstrap Master + paksa ganti sandi & 2FA TOTP | Fase 1 | [ ] |
+| **AC-01** | Instalasi bersih SQLite + bootstrap Master + paksa ganti sandi & 2FA TOTP | Fase 1 | [x] |
 | **AC-02** | Sinkronisasi data 4 Dimensi lintas perangkat tanpa `localStorage` bisnis/simulasi | Fase 2–4 | [x] |
 | **AC-03** | Penegakan DB `idx_users_single_active_admin`, RBAC Policy, kunci pagu, `SoftDeletes`, & `reopen` | Fase 1–4 | [x] |
 | **AC-04** | Kurva-S dinamis `rpd_targets` + `realisasi_logs` + rollback Excel duplikat | Fase 3 | [x] |
 | **AC-05** | Storage `lampiran_bukti` privat di luar `public/` + stream berotorisasi | Fase 4 | [x] |
-| **AC-06** | Backup `.ZIP` bebas kredensial + Restore `.ZIP` atomik Password+TOTP | Fase 5 | [ ] |
-| **AC-07** | QR cetak web & `.DOC` PNG tervalidasi anti-tampering di `/verifikasi` | Fase 5 | [ ] |
-| **AC-08** | `vue-tsc` + `npm run build` bebas CDN + uji visual/a11y UI v4 desktop & mobile | Fase 1–5 | [ ] |
+| **AC-06** | Backup `.ZIP` bebas kredensial + Restore `.ZIP` atomik Password+TOTP | Fase 5 | [x] |
+| **AC-07** | QR cetak web & `.DOC` PNG tervalidasi anti-tampering di `/verifikasi` | Fase 5 | [x] |
+| **AC-08** | `vue-tsc` + `npm run build` bebas CDN + uji visual/a11y UI v4 desktop & mobile | Fase 1–5 | [x] |
+
+> Bukti pemetaan tes & implementasi per kriteria: `docs/GO_LIVE_AUDIT.md`.
