@@ -31,6 +31,7 @@ import {
     type UpdateRenjaPayload,
 } from '@/Composables/useRenja';
 import { useWorkspaceToast } from '@/Composables/useWorkspaceToast';
+import IssueQrButton from '@/Features/Verification/IssueQrButton.vue';
 import ImportRenjaExcelModal from '@/Features/Anggaran/ImportRenjaExcelModal.vue';
 import RecordRealisasiModal from '@/Features/Anggaran/RecordRealisasiModal.vue';
 import RevisiPokModal from '@/Features/Anggaran/RevisiPokModal.vue';
@@ -281,6 +282,11 @@ function resetFilters(): void {
             </div>
 
             <div v-if="props.permissions.canManageData" class="flex flex-wrap items-center gap-2 shrink-0">
+                <IssueQrButton
+                    :tahun-anggaran="activeTahun"
+                    report-type="renja_rekap"
+                    label="Cetak QR"
+                />
                 <Button
                     variant="outline"
                     size="sm"

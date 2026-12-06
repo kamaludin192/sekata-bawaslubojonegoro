@@ -1,8 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { QrCode, Scale, ShieldAlert } from 'lucide-vue-next';
 import Card from '@/Components/ui/Card.vue';
+import BackupRestorePanel from '@/Features/Backup/BackupRestorePanel.vue';
+import QrVerificationHistoryPanel from '@/Features/Verification/QrVerificationHistoryPanel.vue';
 import DeviceSessionsPanel from '@/Features/Sessions/DeviceSessionsPanel.vue';
-import PhasePlaceholderTab from '@/Features/Workspace/PhasePlaceholderTab.vue';
+import type { WorkspacePermissions } from '@/types/sekata';
+
+const props = withDefaults(
+    defineProps<{
+        permissions?: WorkspacePermissions;
+    }>(),
+    {
+        permissions: undefined,
+    },
+);
+
+const canExportBackup = computed<boolean>(() => props.permissions?.canManageData ?? false);
+const isMaster = computed<boolean>(() => props.permissions?.canManageMasterOrAdminUsers ?? false);
 
 const portalLinks = [
     {
@@ -24,7 +39,7 @@ const portalLinks = [
         description: 'Halaman pengecekan keaslian dokumen laporan fisik dan .DOC yang dicetak dari SEKATA.',
         icon: QrCode,
         iconBoxClass: 'bg-amber-600 text-white',
-        note: 'Aktif pada Fase 5',
+        note: 'Publik tanpa login (/verifikasi)',
     },
 ];
 </script>
@@ -68,26 +83,22 @@ const portalLinks = [
         <DeviceSessionsPanel />
 
         <!-- Backup/Restore .ZIP & Riwayat Verifikasi QR (Fase 5) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <PhasePlaceholderTab
-                title="Backup & Restore Paket Lengkap (.ZIP)"
-                phase-label="Dijadwalkan pada Fase 5"
-                description="Ekspor arsip lintas Tahun Anggaran (manifest.json + data.json bebas kredensial + lampiran) dan Restore atomik khusus Master dengan konfirmasi Sandi + TOTP serta proteksi Zip-Slip."
-                :highlights="[
-                    'Validasi checksum SHA-256 & finfo MIME nyata di direktori staging',
-                    'Indikator batas ukuran unggah PHP server (.user.ini)',
-                ]"
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+            <BackupRestorePanel
+                :is-master="isMaster"
+                :can-export="canExportBackup"
             />
 
-            <PhasePlaceholderTab
-                title="Riwayat Token Verifikasi QR"
-                phase-label="Dijadwalkan pada Fase 5"
-                description="Pemantauan daftar kode verifikasi laporan resmi (BWS-BJN-*) beserta status sah atau pencabutan (revoked_at) khusus Master."
-                :highlights="[
-                    'Snapshot tervalidasi langsung dari report_verifications server',
-                    'Tanpa membocorkan nama pegawai maupun berkas bukti privat',
-                ]"
+            <QrVerificationHistoryPanel
+                v-if="canExportBackup"
+                :is-master="isMaster"
             />
+            <Card v-else class="p-5">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Riwayat Token Verifikasi QR</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Riwayat token QR hanya dapat dilihat Master dan Admin.
+                </p>
+            </Card>
         </div>
     </div>
 </template>

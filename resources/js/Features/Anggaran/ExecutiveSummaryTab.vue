@@ -21,6 +21,7 @@ import { useDarkMode } from '@/Composables/useDarkMode';
 import { useExecutiveSummary } from '@/Composables/useExecutiveSummary';
 import { useKurvaS } from '@/Composables/useKurvaS';
 import { useWorkspaceToast } from '@/Composables/useWorkspaceToast';
+import IssueQrButton from '@/Features/Verification/IssueQrButton.vue';
 import RpdTargetModal from '@/Features/Anggaran/RpdTargetModal.vue';
 import { formatRupiah } from '@/lib/formatters';
 import type { RenjaStatus, WorkspacePermissions } from '@/types/sekata';
@@ -127,6 +128,11 @@ onBeforeUnmount(() => {
             </div>
 
             <div v-if="props.permissions.canManageData" class="flex flex-wrap items-center gap-2 no-print">
+                <IssueQrButton
+                    :tahun-anggaran="activeTahun"
+                    report-type="anggaran_ringkasan"
+                    label="Cetak QR & Unduh"
+                />
                 <Button variant="default" size="sm" @click="rpdModalOpen = true">
                     <Settings2 class="w-3.5 h-3.5" />
                     <span>Atur Target RPD</span>

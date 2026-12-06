@@ -289,3 +289,47 @@ export interface PelaksanaLookupItem {
     role: UserRole;
     is_active: boolean;
 }
+
+export type ReportType = 'renja_rekap' | 'anggaran_ringkasan' | 'lembar_pleno' | 'berita_acara_pleno';
+
+export interface ReportVerificationItem {
+    id: number;
+    verification_code: string;
+    tahun_anggaran: number;
+    report_type: ReportType;
+    summary_snapshot: Record<string, unknown>;
+    payload_sha256: string;
+    issued_at: string | null;
+    revoked_at: string | null;
+    revoke_reason: string | null;
+    created_at: string | null;
+}
+
+export interface IssuedReportQr extends ReportVerificationItem {
+    verify_url: string;
+    qr_png_data_uri: string;
+    payload_sha256_short: string;
+}
+
+export interface BackupMetadata {
+    upload_max_filesize: string;
+    post_max_size: string;
+    upload_max_bytes: number;
+    post_max_bytes: number;
+    effective_max_bytes: number;
+    effective_max_label: string;
+    max_execution_time: number;
+}
+
+export interface BackupRestoreResult {
+    users_synced_count: number;
+    deactivated_users_count: number;
+    tahun_anggarans_count: number;
+    program_kerja_count: number;
+    renja_kegiatan_count: number;
+    rpd_targets_count: number;
+    notulen_count: number;
+    keputusan_pleno_count: number;
+    revisi_pagu_logs_count: number;
+    realisasi_logs_count: number;
+}

@@ -17,6 +17,7 @@ import {
     type SaveNotulenPayload,
 } from '@/Composables/useNotulen';
 import { useKeputusanPleno } from '@/Composables/useKeputusanPleno';
+import { useReportVerifications } from '@/Composables/useReportVerifications';
 import { useWorkspaceToast } from '@/Composables/useWorkspaceToast';
 import type {
     NotulenItem,
@@ -46,6 +47,7 @@ const {
 } = useNotulen();
 
 const { fetchPelaksanaLookup } = useKeputusanPleno();
+const { lembarDocUrl } = useReportVerifications();
 const { showToast } = useWorkspaceToast();
 
 const isMaster = computed<boolean>(() => props.permissions.canManageMasterOrAdminUsers);
@@ -131,6 +133,14 @@ async function handleRatifySubmit(notulenId: number, payload: RatifyNotulenPaylo
     );
 }
 
+function openLembarDoc(nomorLembar?: string | null): void {
+    if (activeTahun.value === null) {
+        return;
+    }
+
+    window.open(lembarDocUrl(activeTahun.value, nomorLembar ?? null), '_blank', 'noopener');
+}
+
 function resetFilters(): void {
     searchQuery.value = '';
     statusFilter.value = 'ALL';
@@ -205,16 +215,27 @@ function resetFilters(): void {
                 </Select>
             </div>
 
-            <Button
-                v-if="canManageNotulen"
-                variant="default"
-                size="sm"
-                class="shrink-0"
-                @click="openCreateModal"
-            >
-                <Plus class="w-3.5 h-3.5" />
-                <span>Tambah Notulen</span>
-            </Button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <Button
+                    v-if="canManageNotulen"
+                    variant="outline"
+                    size="sm"
+                    title="Unduh Lembar Pleno .DOC ber-QR inline untuk seluruh TA aktif"
+                    @click="openLembarDoc()"
+                >
+                    <FileText class="w-3.5 h-3.5" />
+                    <span>.DOC Semua</span>
+                </Button>
+                <Button
+                    v-if="canManageNotulen"
+                    variant="default"
+                    size="sm"
+                    @click="openCreateModal"
+                >
+                    <Plus class="w-3.5 h-3.5" />
+                    <span>Tambah Notulen</span>
+                </Button>
+            </div>
         </Card>
 
         <Alert
@@ -225,7 +246,7 @@ function resetFilters(): void {
             <span>
                 Pengesahan butir menjadi Keputusan Pleno, perubahan instruksi, dan pembukaan kembali
                 (reopen) adalah kewenangan khusus <strong>Master</strong>. Ekspor .DOC Lembar Pleno
-                ber-QR tersedia pada Fase 5.
+                ber-QR inline tersedia untuk Master &amp; Admin (per nomor lembar atau seluruh TA).
             </span>
         </Alert>
 
@@ -340,13 +361,14 @@ function resetFilters(): void {
                                 <span>Sahkan ke Keputusan Pleno</span>
                             </Button>
                             <Button
+                                v-if="canManageNotulen"
                                 variant="outline"
                                 size="sm"
-                                disabled
-                                title="Ekspor .DOC Lembar Pleno ber-QR tersedia pada Fase 5"
+                                :title="`Unduh Lembar Pleno .DOC ber-QR untuk ${item.nomor_lembar}`"
+                                @click="openLembarDoc(item.nomor_lembar)"
                             >
                                 <FileText class="w-3 h-3" />
-                                <span>.DOC (Fase 5)</span>
+                                <span>.DOC ber-QR</span>
                             </Button>
                             <span
                                 v-if="isLocked(item)"

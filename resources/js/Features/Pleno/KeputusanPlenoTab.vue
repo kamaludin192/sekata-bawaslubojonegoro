@@ -5,6 +5,7 @@ import {
     ClipboardCheck,
     Download,
     Eye,
+    FileText,
     Gavel,
     LockOpen,
     Paperclip,
@@ -28,6 +29,7 @@ import {
     type ReportProgressPayload,
     type SaveKeputusanPlenoPayload,
 } from '@/Composables/useKeputusanPleno';
+import { useReportVerifications } from '@/Composables/useReportVerifications';
 import { useWorkspaceToast } from '@/Composables/useWorkspaceToast';
 import type {
     KeputusanPlenoItem,
@@ -61,6 +63,9 @@ const {
 } = useKeputusanPleno();
 
 const { showToast } = useWorkspaceToast();
+const { beritaAcaraDocUrl } = useReportVerifications();
+
+const canExportDoc = computed<boolean>(() => props.permissions.canManageData);
 
 const isMaster = computed<boolean>(() => props.permissions.canManageMasterOrAdminUsers);
 
@@ -182,6 +187,14 @@ function openBukti(item: KeputusanPlenoItem, download: boolean): void {
     window.open(buktiUrl(item.id, download), '_blank', 'noopener');
 }
 
+function openBeritaDoc(nomorSidang?: string | null): void {
+    if (activeTahun.value === null) {
+        return;
+    }
+
+    window.open(beritaAcaraDocUrl(activeTahun.value, nomorSidang ?? null), '_blank', 'noopener');
+}
+
 function resetFilters(): void {
     searchQuery.value = '';
     statusFilter.value = 'ALL';
@@ -262,16 +275,27 @@ function resetFilters(): void {
                 </Select>
             </div>
 
-            <Button
-                v-if="isMaster"
-                variant="default"
-                size="sm"
-                class="shrink-0"
-                @click="openCreateModal"
-            >
-                <Plus class="w-3.5 h-3.5" />
-                <span>Tambah Keputusan</span>
-            </Button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <Button
+                    v-if="canExportDoc"
+                    variant="outline"
+                    size="sm"
+                    title="Unduh Berita Acara Pleno .DOC ber-QR inline untuk seluruh TA aktif"
+                    @click="openBeritaDoc()"
+                >
+                    <FileText class="w-3.5 h-3.5" />
+                    <span>.DOC Semua</span>
+                </Button>
+                <Button
+                    v-if="isMaster"
+                    variant="default"
+                    size="sm"
+                    @click="openCreateModal"
+                >
+                    <Plus class="w-3.5 h-3.5" />
+                    <span>Tambah Keputusan</span>
+                </Button>
+            </div>
         </Card>
 
         <Alert variant="warning" class="no-print">
@@ -426,6 +450,17 @@ function resetFilters(): void {
                             </template>
 
                             <Button
+                                v-if="canExportDoc"
+                                variant="outline"
+                                size="sm"
+                                :title="`Unduh Berita Acara .DOC ber-QR untuk ${item.nomor_sidang}`"
+                                @click="openBeritaDoc(item.nomor_sidang)"
+                            >
+                                <FileText class="w-3 h-3" />
+                                <span>.DOC ber-QR</span>
+                            </Button>
+
+                            <Button
                                 v-if="isMaster && item.status_tindak_lanjut === 'SELESAI'"
                                 variant="destructive"
                                 size="sm"
@@ -436,7 +471,7 @@ function resetFilters(): void {
                             </Button>
 
                             <span
-                                v-if="!canReport(item) && !canEditOrArchive(item) && !(isMaster && item.status_tindak_lanjut === 'SELESAI')"
+                                v-if="!canReport(item) && !canEditOrArchive(item) && !canExportDoc && !(isMaster && item.status_tindak_lanjut === 'SELESAI')"
                                 class="text-[11px] text-slate-400 dark:text-slate-500"
                             >
                                 {{ item.status_tindak_lanjut === 'SELESAI' ? 'Terkunci — SELESAI' : 'Hanya Baca' }}

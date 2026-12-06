@@ -95,6 +95,7 @@ function selectTab(tabId: WorkspaceTabId): void {
 
         <TautanBackupTab
             v-else-if="activeTab === 'tautan'"
+            :permissions="permissions"
         />
     </AppShellLayout>
 </template>
