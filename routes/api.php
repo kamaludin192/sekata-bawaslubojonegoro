@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\BackupController;
 use App\Http\Controllers\Api\V1\DeviceSessionController;
 use App\Http\Controllers\Api\V1\ExecutiveSummaryController;
 use App\Http\Controllers\Api\V1\JadwalController;
@@ -145,4 +146,11 @@ Route::middleware(['auth', 'active', 'password.changed', '2fa.verified'])->group
     Route::post('/reports/verifications/{verification}/revoke', [ReportVerificationController::class, 'revoke'])
         ->whereNumber('verification')
         ->name('api.v1.reports.verifications.revoke');
+
+    Route::get('/system/backup/metadata', [BackupController::class, 'metadata'])
+        ->name('api.v1.system.backup.metadata');
+    Route::get('/system/backup', [BackupController::class, 'download'])
+        ->name('api.v1.system.backup.download');
+    Route::post('/system/restore', [BackupController::class, 'restore'])
+        ->name('api.v1.system.restore');
 });

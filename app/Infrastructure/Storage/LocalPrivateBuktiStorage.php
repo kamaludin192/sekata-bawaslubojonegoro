@@ -36,6 +36,11 @@ class LocalPrivateBuktiStorage implements PrivateBuktiStorageInterface
         $this->rootPath = rtrim($rootPath ?? storage_path('app/private/bukti_pleno'), DIRECTORY_SEPARATOR);
     }
 
+    public function rootPath(): string
+    {
+        return $this->rootPath;
+    }
+
     public function store(UploadedFile $file, int $tahunAnggaran): StoredBuktiData
     {
         $size = $file->getSize();
