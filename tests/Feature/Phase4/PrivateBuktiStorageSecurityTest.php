@@ -121,6 +121,14 @@ class PrivateBuktiStorageSecurityTest extends TestCase
         $this->assertFileDoesNotExist(public_path($keputusan->lampiran_bukti));
         $this->assertStringNotContainsString('public', $absolute);
 
+        // Static web access to the private storage tree must not resolve.
+        $this->actingVerified($staff)
+            ->get('/storage/app/private/'.$keputusan->lampiran_bukti)
+            ->assertNotFound();
+        $this->actingVerified($staff)
+            ->get('/uploads/'.$keputusan->lampiran_bukti)
+            ->assertNotFound();
+
         $audit = AuditLog::query()->action('keputusan_pleno.bukti_uploaded')->latest('id')->firstOrFail();
         $this->assertSame($keputusan->id, $audit->entity_id);
         $this->assertSame('application/pdf', $audit->new_values['lampiran_mime']);

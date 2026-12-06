@@ -27,7 +27,7 @@
 > 2. **Jangan lanjut ke sub-prompt berikutnya jika tes masih merah** — gerbang wajib: `php artisan test` lulus 100%, `npx vue-tsc --noEmit` (jika menyentuh TS/Vue), dan `npm run build` bebas error.
 > 3. **Wajib `git commit` di akhir setiap sub-prompt** sebagai titik *rollback* aman bila terjadi regresi.
 
-### Log Checkpoint Sub-Prompt (`feat/laravel-fase-1`; Fase 3 di `feat/laravel-fase-3`)
+### Log Checkpoint Sub-Prompt (Fase 1–2: `feat/laravel-fase-1`; Fase 3: `feat/laravel-fase-3`; Fase 4: `feat/laravel-fase-4`)
 
 | Sub-Prompt | Ruang Lingkup | Status | Commit Titik Rollback |
 | :---: | :--- | :---: | :--- |
@@ -43,6 +43,10 @@
 | **2E** | Audit Gerbang Fase 2 (Regresi Fase 1–2, Zero-CDN, Zero-LocalStorage, & SOLID Compliance) | **Selesai** | Terverifikasi |
 | **3A–3D** | Dimensi 4 (Anggaran & Kurva-S): Revisi POK atomik `BEGIN IMMEDIATE` + `revisi_pagu_logs`, `rpd_targets` monoton naik, `RecordRealisasiAction` (koreksi turun, `bcmath` skala 2) + seed `realisasi_logs` awal, `CalculateKurvaSAction` + `useKurvaS.ts`, Impor/Ekspor `.XLSX` RENJA server-side (`PhpSpreadsheet`, *insert-only* atomik), `Features/Anggaran/` (Ringkasan Eksekutif + Kurva-S Chart.js lokal, modal Revisi POK/RPD/Realisasi, impor–ekspor) & `StrictRenjaArchiveGuard` | **Selesai** | `001f1ec` |
 | **3E** | Audit Gerbang Fase 3 (Regresi Fase 1–3: `php artisan test` 56/56 lulus dengan `PHPRC=.runtime/php`, `vue-tsc --noEmit` 0 galat, `npm run build` hijau & Zero-CDN runtime, audit tanpa `float` uang / tanpa `localStorage` bisnis) | **Selesai** | Terverifikasi |
+| **4A** | Backend Dimensi 3: migrasi `notulen_lembar_pleno` & `keputusan_pleno` (SoftDeletes + partial unique `kode_butir`/`kode_pleno`), model murni, `NotulenLembarPlenoPolicy` & `KeputusanPlenoPolicy` (ratify/create/update/delete/reopen khusus Master), Actions `Create/Update/ArchiveNotulen`, `RatifyLembarPlenoAction` atomik (`BEGIN IMMEDIATE`, pelaksana = seluruh akun internal aktif), `Create/Update/ArchiveKeputusanPleno`, `ReportPlenoProgressAction`, `ReopenKeputusanPlenoAction` (alasan ke `audit_logs`), controller/FormRequest/Resource tipis | **Selesai** | `ca3a52e` |
+| **4B** | Bukti Privat: `PrivateBuktiStorageInterface` + `LocalPrivateBuktiStorage` (finfo nyata PDF/JPG/PNG, maks 10 MB, tolak SVG/HTML/ekstensi ganda, UUID di `storage/app/private/bukti_pleno/{ta}/`, header `nosniff` + `Cache-Control: private, no-store`), `UploadBuktiPlenoAction`, policy `uploadBukti`/`downloadBukti`, endpoint `POST`/`GET /api/v1/pleno/{id}/bukti`, uji IDOR + MIME spoofing + akses statis 404 | **Selesai** | `7eacb57` |
+| **4C** | Frontend Dimensi 3: `useNotulen.ts` & `useKeputusanPleno.ts`, Tab 5 `NotulenTab` + `RatifyPlenoModal` (khusus Master), Tab 6 `KeputusanPlenoTab` + `PlenoFollowUpModal` (unggah bukti sebelum progres SELESAI) + `ReopenPlenoDialog` (alasan wajib), terhubung di `Pages/Workspace/Index.vue`; tombol .DOC nonaktif menunggu Fase 5 | **Selesai** | `48fdc1e` |
+| **4D** | Audit Gerbang Fase 4 (Regresi Fase 1–4: `php artisan test` 73/73 lulus, `vue-tsc --noEmit` 0 galat, `npm run build` hijau & Zero-CDN; 13 route `notulen`/`pleno` di bawah pipeline `auth→active→password.changed→2fa.verified` + Policy; tidak ada bukti di `public/`; SOLID: controller tipis, Actions tanpa HTTP/auth global, `Components/ui/` utuh) | **Selesai** | Terverifikasi |
 
 ### Fase 1 — Pondasi Laravel, SQLite, Auth 2FA, RBAC, & Security Headers
 **Deliverables Implementasi:**
@@ -100,15 +104,16 @@
 
 ### Fase 4 — Dimensi 3 (Notulen → Lembar Pleno → Keputusan Pleno) & Bukti Privat
 **Deliverables Implementasi:**
-- [ ] CRUD Notulen (`Features/Pleno/`) dengan penguncian Edit & *SoftDeletes* jika sudah berstatus `MASUK PLENO`.
-- [ ] `RatifyLembarPlenoAction` (khusus `Master`), CRUD & Edit Instruksi Pleno (khusus `Master`), `ReopenKeputusanPlenoAction` (`Master` mengubah `SELESAI -> PROSES`), dan pelaporan tindak lanjut oleh `pelaksana_id` (mendukung semua akun aktif) / `Master`.
-- [ ] `UploadBuktiPlenoAction` + `LocalPrivateBuktiStorage` (`PrivateBuktiStorageInterface`): maks 10 MB, cek MIME nyata `finfo` (PDF/JPG/PNG), tolak SVG/HTML/double extension, simpan UUID di `storage/app/private/bukti_pleno/{ta}/`, stream privat via `GET /api/v1/pleno/{id}/bukti` (`nosniff`).
+- [x] CRUD Notulen (`Features/Pleno/`) dengan penguncian Edit & *SoftDeletes* jika sudah berstatus `MASUK PLENO`.
+- [x] `RatifyLembarPlenoAction` (khusus `Master`), CRUD & Edit Instruksi Pleno (khusus `Master`), `ReopenKeputusanPlenoAction` (`Master` mengubah `SELESAI -> PROSES`), dan pelaporan tindak lanjut oleh `pelaksana_id` (mendukung semua akun aktif) / `Master`.
+- [x] `UploadBuktiPlenoAction` + `LocalPrivateBuktiStorage` (`PrivateBuktiStorageInterface`): maks 10 MB, cek MIME nyata `finfo` (PDF/JPG/PNG), tolak SVG/HTML/double extension, simpan UUID di `storage/app/private/bukti_pleno/{ta}/`, stream privat via `GET /api/v1/pleno/{id}/bukti` (`nosniff`).
+- [x] Frontend Dimensi 3: Tab 5 Notulen & Lembar Pleno + Tab 6 Keputusan Pleno (`Features/Pleno/`, `useNotulen.ts`, `useKeputusanPleno.ts`) terhubung di Workspace 8 Tab, Dark Mode & Mode Paparan aman; tombol ekspor `.DOC` nonaktif hingga Fase 5.
 
 **Checklist Test Wajib Fase 4:**
-- [ ] Test `Admin` ditolak (403) saat mencoba mempromosikan Notulen (`RatifyLembarPlenoAction`), membuat/mengedit/menghapus `keputusan_pleno`, atau melakukan `reopen`.
-- [ ] Test Notulen berstatus `MASUK PLENO` menolak edit & arsip (`422`), dan Keputusan Pleno berstatus `SELESAI` atau memiliki `lampiran_bukti` menolak arsip (`422`).
-- [ ] Test `User` hanya bisa melaporkan tindak lanjut & mengunggah/mengunduh `lampiran_bukti` untuk tugas dengan `pelaksana_id === auth->id` saat status != `SELESAI`, dan tidak bisa mengedit ulang sampai `Master` menjalankan `reopen`.
-- [ ] Test upload bukti menolak SVG/PHP spoofed JPG dan akses statis HTTP ke `/storage/` / `/uploads/` gagal `404/403`.
+- [x] Test `Admin` ditolak (403) saat mencoba mempromosikan Notulen (`RatifyLembarPlenoAction`), membuat/mengedit/menghapus `keputusan_pleno`, atau melakukan `reopen`.
+- [x] Test Notulen berstatus `MASUK PLENO` menolak edit & arsip (`422`), dan Keputusan Pleno berstatus `SELESAI` atau memiliki `lampiran_bukti` menolak arsip (`422`).
+- [x] Test `User` hanya bisa melaporkan tindak lanjut & mengunggah/mengunduh `lampiran_bukti` untuk tugas dengan `pelaksana_id === auth->id` saat status != `SELESAI`, dan tidak bisa mengedit ulang sampai `Master` menjalankan `reopen`.
+- [x] Test upload bukti menolak SVG/PHP spoofed JPG dan akses statis HTTP ke `/storage/` / `/uploads/` gagal `404/403`.
 
 ---
 
@@ -134,10 +139,10 @@
 | ID | Kriteria Go-Live | Fase Verifikasi | Status |
 | :--- | :--- | :---: | :---: |
 | **AC-01** | Instalasi bersih SQLite + bootstrap Master + paksa ganti sandi & 2FA TOTP | Fase 1 | [ ] |
-| **AC-02** | Sinkronisasi data 4 Dimensi lintas perangkat tanpa `localStorage` bisnis/simulasi | Fase 2–4 | [ ] |
-| **AC-03** | Penegakan DB `idx_users_single_active_admin`, RBAC Policy, kunci pagu, `SoftDeletes`, & `reopen` | Fase 1–4 | [ ] |
+| **AC-02** | Sinkronisasi data 4 Dimensi lintas perangkat tanpa `localStorage` bisnis/simulasi | Fase 2–4 | [x] |
+| **AC-03** | Penegakan DB `idx_users_single_active_admin`, RBAC Policy, kunci pagu, `SoftDeletes`, & `reopen` | Fase 1–4 | [x] |
 | **AC-04** | Kurva-S dinamis `rpd_targets` + `realisasi_logs` + rollback Excel duplikat | Fase 3 | [x] |
-| **AC-05** | Storage `lampiran_bukti` privat di luar `public/` + stream berotorisasi | Fase 4 | [ ] |
+| **AC-05** | Storage `lampiran_bukti` privat di luar `public/` + stream berotorisasi | Fase 4 | [x] |
 | **AC-06** | Backup `.ZIP` bebas kredensial + Restore `.ZIP` atomik Password+TOTP | Fase 5 | [ ] |
 | **AC-07** | QR cetak web & `.DOC` PNG tervalidasi anti-tampering di `/verifikasi` | Fase 5 | [ ] |
 | **AC-08** | `vue-tsc` + `npm run build` bebas CDN + uji visual/a11y UI v4 desktop & mobile | Fase 1–5 | [ ] |
