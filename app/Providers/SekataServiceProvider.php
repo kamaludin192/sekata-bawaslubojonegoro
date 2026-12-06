@@ -12,6 +12,8 @@ use App\Infrastructure\Database\SqliteImmediateTransactionRunner;
 use App\Infrastructure\Database\SqlitePragmaConfigurator;
 use App\Infrastructure\Qr\BaconQrRenderer;
 use App\Models\AuditLog;
+use App\Models\KeputusanPleno;
+use App\Models\NotulenLembarPleno;
 use App\Models\ProgramKerja;
 use App\Models\RealisasiLog;
 use App\Models\RenjaKegiatan;
@@ -20,6 +22,8 @@ use App\Models\RpdTarget;
 use App\Models\TahunAnggaran;
 use App\Models\User;
 use App\Policies\AuditLogPolicy;
+use App\Policies\KeputusanPlenoPolicy;
+use App\Policies\NotulenLembarPlenoPolicy;
 use App\Policies\ProgramKerjaPolicy;
 use App\Policies\RealisasiLogPolicy;
 use App\Policies\RenjaKegiatanPolicy;
@@ -73,6 +77,8 @@ class SekataServiceProvider extends ServiceProvider
         Gate::policy(RevisiPaguLog::class, RevisiPaguLogPolicy::class);
         Gate::policy(RpdTarget::class, RpdTargetPolicy::class);
         Gate::policy(RealisasiLog::class, RealisasiLogPolicy::class);
+        Gate::policy(NotulenLembarPleno::class, NotulenLembarPlenoPolicy::class);
+        Gate::policy(KeputusanPleno::class, KeputusanPlenoPolicy::class);
 
         $this->configureRateLimiters();
     }

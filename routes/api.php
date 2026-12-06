@@ -4,7 +4,9 @@ use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\DeviceSessionController;
 use App\Http\Controllers\Api\V1\ExecutiveSummaryController;
 use App\Http\Controllers\Api\V1\JadwalController;
+use App\Http\Controllers\Api\V1\KeputusanPlenoController;
 use App\Http\Controllers\Api\V1\KurvaSController;
+use App\Http\Controllers\Api\V1\NotulenController;
 use App\Http\Controllers\Api\V1\ProgramKerjaController;
 use App\Http\Controllers\Api\V1\RealisasiController;
 use App\Http\Controllers\Api\V1\RenjaExcelController;
@@ -96,4 +98,31 @@ Route::middleware(['auth', 'active', 'password.changed', '2fa.verified'])->group
         ->name('api.v1.executive-summary.index');
 
     Route::get('/jadwal', [JadwalController::class, 'index'])->name('api.v1.jadwal.index');
+
+    Route::get('/notulen', [NotulenController::class, 'index'])->name('api.v1.notulen.index');
+    Route::post('/notulen', [NotulenController::class, 'store'])->name('api.v1.notulen.store');
+    Route::put('/notulen/{notulen}', [NotulenController::class, 'update'])
+        ->whereNumber('notulen')
+        ->name('api.v1.notulen.update');
+    Route::delete('/notulen/{notulen}', [NotulenController::class, 'destroy'])
+        ->whereNumber('notulen')
+        ->name('api.v1.notulen.destroy');
+    Route::post('/notulen/{notulen}/promote', [NotulenController::class, 'promote'])
+        ->whereNumber('notulen')
+        ->name('api.v1.notulen.promote');
+
+    Route::get('/pleno', [KeputusanPlenoController::class, 'index'])->name('api.v1.pleno.index');
+    Route::post('/pleno', [KeputusanPlenoController::class, 'store'])->name('api.v1.pleno.store');
+    Route::put('/pleno/{pleno}', [KeputusanPlenoController::class, 'update'])
+        ->whereNumber('pleno')
+        ->name('api.v1.pleno.update');
+    Route::delete('/pleno/{pleno}', [KeputusanPlenoController::class, 'destroy'])
+        ->whereNumber('pleno')
+        ->name('api.v1.pleno.destroy');
+    Route::post('/pleno/{pleno}/reopen', [KeputusanPlenoController::class, 'reopen'])
+        ->whereNumber('pleno')
+        ->name('api.v1.pleno.reopen');
+    Route::post('/pleno/{pleno}/tindak-lanjut', [KeputusanPlenoController::class, 'tindakLanjut'])
+        ->whereNumber('pleno')
+        ->name('api.v1.pleno.tindak-lanjut');
 });
