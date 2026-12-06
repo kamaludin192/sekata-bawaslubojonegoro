@@ -12,8 +12,12 @@ use App\Infrastructure\Clock\SystemClock;
 use App\Infrastructure\Database\SqliteImmediateTransactionRunner;
 use App\Infrastructure\Database\SqlitePragmaConfigurator;
 use App\Infrastructure\Qr\BaconQrRenderer;
+use App\Infrastructure\Qr\Builders\AnggaranReportPayloadBuilder;
+use App\Infrastructure\Qr\Builders\PlenoReportPayloadBuilder;
+use App\Infrastructure\Qr\Builders\ReportPayloadBuilderRegistry;
 use App\Infrastructure\Storage\LocalPrivateBuktiStorage;
 use App\Models\AuditLog;
+use App\Models\ReportVerification;
 use App\Models\KeputusanPleno;
 use App\Models\NotulenLembarPleno;
 use App\Models\ProgramKerja;
@@ -29,6 +33,7 @@ use App\Policies\NotulenLembarPlenoPolicy;
 use App\Policies\ProgramKerjaPolicy;
 use App\Policies\RealisasiLogPolicy;
 use App\Policies\RenjaKegiatanPolicy;
+use App\Policies\ReportVerificationPolicy;
 use App\Policies\RevisiPaguLogPolicy;
 use App\Policies\RpdTargetPolicy;
 use App\Policies\TahunAnggaranPolicy;
@@ -52,6 +57,16 @@ class SekataServiceProvider extends ServiceProvider
         $this->app->singleton(QrRendererInterface::class, BaconQrRenderer::class);
         $this->app->singleton(RenjaArchiveGuardInterface::class, StrictRenjaArchiveGuard::class);
         $this->app->singleton(PrivateBuktiStorageInterface::class, LocalPrivateBuktiStorage::class);
+
+        // [OCP] Public QR payload builders, resolved by ReportType at runtime.
+        $this->app->tag([
+            AnggaranReportPayloadBuilder::class,
+            PlenoReportPayloadBuilder::class,
+        ], 'report_payload_builders');
+
+        $this->app->singleton(ReportPayloadBuilderRegistry::class, function ($app): ReportPayloadBuilderRegistry {
+            return new ReportPayloadBuilderRegistry($app->tagged('report_payload_builders'));
+        });
     }
 
     public function boot(): void
@@ -82,6 +97,7 @@ class SekataServiceProvider extends ServiceProvider
         Gate::policy(RealisasiLog::class, RealisasiLogPolicy::class);
         Gate::policy(NotulenLembarPleno::class, NotulenLembarPlenoPolicy::class);
         Gate::policy(KeputusanPleno::class, KeputusanPlenoPolicy::class);
+        Gate::policy(ReportVerification::class, ReportVerificationPolicy::class);
 
         $this->configureRateLimiters();
     }
@@ -109,6 +125,21 @@ class SekataServiceProvider extends ServiceProvider
                     ->by('login-ip-global|'.$ip)
                     ->response($throttleResponse),
             ];
+        });
+
+        RateLimiter::for('public-verification', function (Request $request): Limit {
+            $ip = (string) ($request->ip() ?? 'unknown');
+
+            return Limit::perMinute(30)
+                ->by('public-verification|'.$ip)
+                ->response(function (Request $req, array $headers) {
+                    $retryAfter = (int) ($headers['Retry-After'] ?? 60);
+
+                    return response()->json([
+                        'message' => 'Terlalu banyak permintaan verifikasi. Silakan coba lagi beberapa saat.',
+                        'retry_after' => $retryAfter,
+                    ], 429, $headers);
+                });
         });
 
         RateLimiter::for('2fa', function (Request $request): Limit {

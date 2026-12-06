@@ -8,7 +8,13 @@ use App\Actions\Pleno\ReopenKeputusanPlenoAction;
 use App\Actions\Pleno\ReportPlenoProgressAction;
 use App\Actions\Pleno\UpdateKeputusanPlenoAction;
 use App\Actions\Pleno\UploadBuktiPlenoAction;
+use App\Actions\Verification\IssueReportQrAction;
 use App\Contracts\PrivateBuktiStorageInterface;
+use App\Data\Verification\IssueReportQrData;
+use App\Enums\ReportType;
+use App\Infrastructure\Documents\BeritaAcaraDocGenerator;
+use App\Models\ReportVerification;
+use Illuminate\Http\Response;
 use App\Data\Pleno\ArchiveKeputusanPlenoData;
 use App\Data\Pleno\CreateKeputusanPlenoData;
 use App\Data\Pleno\ReopenKeputusanPlenoData;
@@ -252,5 +258,43 @@ class KeputusanPlenoController extends Controller
         }
 
         return $response;
+    }
+
+    public function exportDoc(
+        Request $request,
+        IssueReportQrAction $issueQr,
+        BeritaAcaraDocGenerator $generator,
+    ): Response {
+        Gate::authorize('issue', ReportVerification::class);
+
+        $tahun = $request->filled('ta') && is_numeric($request->query('ta'))
+            ? (int) $request->query('ta')
+            : (int) (now()->year);
+        $nomorSidang = $request->filled('nomor_sidang') ? (string) $request->query('nomor_sidang') : null;
+
+        $filter = $nomorSidang !== null ? ['nomor_sidang' => $nomorSidang] : [];
+        $issued = $issueQr->execute(new IssueReportQrData(
+            actor: $request->user(),
+            tahunAnggaran: $tahun,
+            reportType: ReportType::BeritaAcaraPleno,
+            filter: $filter,
+            ipAddress: (string) ($request->ip() ?? '127.0.0.1'),
+            userAgent: $request->userAgent(),
+        ));
+
+        $content = $generator->generate(
+            $tahun,
+            $nomorSidang,
+            $issued->qrPngBase64,
+            $issued->verification->verification_code,
+            $issued->verifyUrl,
+        );
+
+        $filename = 'Berita_Acara_Pleno_'.$tahun.($nomorSidang !== null ? '_'.preg_replace('/[^A-Za-z0-9]+/', '-', $nomorSidang) : '').'.doc';
+
+        return response($content, 200, [
+            'Content-Type' => 'application/msword',
+            'Content-Disposition' => 'attachment; filename="'.str_replace('"', '', $filename).'"',
+        ]);
     }
 }

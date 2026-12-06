@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\ProgramKerjaController;
 use App\Http\Controllers\Api\V1\RealisasiController;
 use App\Http\Controllers\Api\V1\RenjaExcelController;
 use App\Http\Controllers\Api\V1\RenjaKegiatanController;
+use App\Http\Controllers\Api\V1\ReportVerificationController;
 use App\Http\Controllers\Api\V1\RevisiPokController;
 use App\Http\Controllers\Api\V1\RpdTargetController;
 use App\Http\Controllers\Api\V1\TahunAnggaranController;
@@ -131,4 +132,17 @@ Route::middleware(['auth', 'active', 'password.changed', '2fa.verified'])->group
     Route::get('/pleno/{pleno}/bukti', [KeputusanPlenoController::class, 'downloadBukti'])
         ->whereNumber('pleno')
         ->name('api.v1.pleno.bukti.download');
+
+    Route::get('/notulen/export-doc', [NotulenController::class, 'exportDoc'])
+        ->name('api.v1.notulen.export-doc');
+    Route::get('/pleno/export-doc', [KeputusanPlenoController::class, 'exportDoc'])
+        ->name('api.v1.pleno.export-doc');
+
+    Route::get('/reports/verifications', [ReportVerificationController::class, 'index'])
+        ->name('api.v1.reports.verifications.index');
+    Route::post('/reports/verifications', [ReportVerificationController::class, 'store'])
+        ->name('api.v1.reports.verifications.store');
+    Route::post('/reports/verifications/{verification}/revoke', [ReportVerificationController::class, 'revoke'])
+        ->whereNumber('verification')
+        ->name('api.v1.reports.verifications.revoke');
 });

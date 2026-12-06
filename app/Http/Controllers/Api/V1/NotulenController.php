@@ -6,6 +6,12 @@ use App\Actions\Pleno\ArchiveNotulenAction;
 use App\Actions\Pleno\CreateNotulenAction;
 use App\Actions\Pleno\RatifyLembarPlenoAction;
 use App\Actions\Pleno\UpdateNotulenAction;
+use App\Actions\Verification\IssueReportQrAction;
+use App\Data\Verification\IssueReportQrData;
+use App\Enums\ReportType;
+use App\Infrastructure\Documents\LembarPlenoDocGenerator;
+use App\Models\ReportVerification;
+use Illuminate\Http\Response;
 use App\Data\Pleno\ArchiveNotulenData;
 use App\Data\Pleno\CreateNotulenData;
 use App\Data\Pleno\RatifyLembarPlenoData;
@@ -169,5 +175,43 @@ class NotulenController extends Controller
                 'notulen' => new NotulenLembarPlenoResource($notulen),
             ],
         ], 201);
+    }
+
+    public function exportDoc(
+        Request $request,
+        IssueReportQrAction $issueQr,
+        LembarPlenoDocGenerator $generator,
+    ): Response {
+        Gate::authorize('issue', ReportVerification::class);
+
+        $tahun = $request->filled('ta') && is_numeric($request->query('ta'))
+            ? (int) $request->query('ta')
+            : (int) (now()->year);
+        $nomorLembar = $request->filled('nomor_lembar') ? (string) $request->query('nomor_lembar') : null;
+
+        $filter = $nomorLembar !== null ? ['nomor_lembar' => $nomorLembar] : [];
+        $issued = $issueQr->execute(new IssueReportQrData(
+            actor: $request->user(),
+            tahunAnggaran: $tahun,
+            reportType: ReportType::LembarPleno,
+            filter: $filter,
+            ipAddress: (string) ($request->ip() ?? '127.0.0.1'),
+            userAgent: $request->userAgent(),
+        ));
+
+        $content = $generator->generate(
+            $tahun,
+            $nomorLembar,
+            $issued->qrPngBase64,
+            $issued->verification->verification_code,
+            $issued->verifyUrl,
+        );
+
+        $filename = 'Lembar_Pleno_'.$tahun.($nomorLembar !== null ? '_'.preg_replace('/[^A-Za-z0-9]+/', '-', $nomorLembar) : '').'.doc';
+
+        return response($content, 200, [
+            'Content-Type' => 'application/msword',
+            'Content-Disposition' => 'attachment; filename="'.str_replace('"', '', $filename).'"',
+        ]);
     }
 }
