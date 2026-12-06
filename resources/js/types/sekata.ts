@@ -148,3 +148,87 @@ export interface JadwalPayload {
     scheduled: RenjaKegiatanItem[];
     unscheduled: RenjaKegiatanItem[];
 }
+
+export interface KurvaSPointItem {
+    bulan: number;
+    label: string;
+    target_rpd: string;
+    aktual_serapan: string | null;
+    aktual_nominal: string | null;
+}
+
+export interface RpdTargetItem {
+    bulan: number;
+    target_kumulatif_persen: string;
+    updated_by: number | null;
+    updated_at: string | null;
+}
+
+export interface RevisiPaguLogItem {
+    id: number;
+    renja_id: number;
+    nomor_revisi: string;
+    pagu_sebelum: string;
+    pagu_sesudah: string;
+    selisih_pagu: string;
+    keterangan: string;
+    created_by: number | null;
+    creator_name?: string | null;
+    created_at: string | null;
+}
+
+export interface RealisasiLogItem {
+    id: number;
+    renja_id: number;
+    tanggal_realisasi: string | null;
+    serapan_sebelum: string;
+    serapan_sesudah: string;
+    selisih_realisasi: string;
+    is_koreksi_turun: boolean;
+    tahap_pencairan: TahapPencairan;
+    catatan: string | null;
+    created_by: number | null;
+    creator_name?: string | null;
+    created_at: string | null;
+}
+
+export interface ExecutiveSummaryKpi {
+    total_pagu: string;
+    total_serapan: string;
+    sisa_pagu: string;
+    serapan_persen: string;
+    program_count: number;
+    renja_count: number;
+    potensi_geser_count: number;
+    pleno_belum_selesai_count: number;
+}
+
+export interface ExecutiveSummaryPayload {
+    tahun_anggaran: {
+        tahun: number;
+        label: string;
+        status: TahunAnggaranStatus;
+    };
+    kpi: ExecutiveSummaryKpi;
+    dimensi: {
+        program_kerja: { count: number };
+        renja: {
+            count: number;
+            status_counts: Record<string, number>;
+        };
+        pleno: {
+            notulen_count: number;
+            keputusan_count: number;
+            belum_selesai_count: number;
+        };
+    };
+    rpd_targets: Array<{
+        bulan: number;
+        target_kumulatif_persen: string;
+    }>;
+    kurva_s: KurvaSPointItem[];
+}
+
+export interface ImportRenjaResult {
+    imported_count: number;
+}

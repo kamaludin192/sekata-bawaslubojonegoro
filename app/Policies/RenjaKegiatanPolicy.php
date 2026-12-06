@@ -23,6 +23,16 @@ class RenjaKegiatanPolicy
         return in_array($actor->role, [UserRole::Master, UserRole::Admin], true);
     }
 
+    public function import(User $actor): bool
+    {
+        return $this->create($actor);
+    }
+
+    public function export(User $actor): bool
+    {
+        return $this->create($actor);
+    }
+
     public function update(User $actor, RenjaKegiatan $renjaKegiatan): bool
     {
         return in_array($actor->role, [UserRole::Master, UserRole::Admin], true);

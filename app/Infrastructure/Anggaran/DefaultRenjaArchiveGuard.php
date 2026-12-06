@@ -5,7 +5,7 @@ namespace App\Infrastructure\Anggaran;
 use App\Contracts\RenjaArchiveGuardInterface;
 use App\Models\RenjaKegiatan;
 
-final class DefaultRenjaArchiveGuard implements RenjaArchiveGuardInterface
+class DefaultRenjaArchiveGuard implements RenjaArchiveGuardInterface
 {
     public function canArchive(RenjaKegiatan $renja): bool
     {

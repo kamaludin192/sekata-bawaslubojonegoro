@@ -23,6 +23,24 @@ export function sumDecimalStrings(values: Array<string | null | undefined>): str
     return `${negative ? '-' : ''}${whole.toString()}.${frac}`;
 }
 
+export function compareDecimalStrings(
+    left: string | number | null | undefined,
+    right: string | number | null | undefined,
+): -1 | 0 | 1 {
+    const leftCents = toCents(left);
+    const rightCents = toCents(right);
+
+    if (leftCents < rightCents) {
+        return -1;
+    }
+
+    if (leftCents > rightCents) {
+        return 1;
+    }
+
+    return 0;
+}
+
 export function formatRupiah(value: string | number | null | undefined): string {
     const raw = String(value ?? '0').trim();
     if (!/^-?\d+(?:\.\d+)?$/.test(raw)) {

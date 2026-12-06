@@ -6,19 +6,25 @@ use App\Contracts\ClockInterface;
 use App\Contracts\QrRendererInterface;
 use App\Contracts\RenjaArchiveGuardInterface;
 use App\Contracts\TransactionRunnerInterface;
-use App\Infrastructure\Anggaran\DefaultRenjaArchiveGuard;
+use App\Infrastructure\Anggaran\StrictRenjaArchiveGuard;
 use App\Infrastructure\Clock\SystemClock;
 use App\Infrastructure\Database\SqliteImmediateTransactionRunner;
 use App\Infrastructure\Database\SqlitePragmaConfigurator;
 use App\Infrastructure\Qr\BaconQrRenderer;
 use App\Models\AuditLog;
 use App\Models\ProgramKerja;
+use App\Models\RealisasiLog;
 use App\Models\RenjaKegiatan;
+use App\Models\RevisiPaguLog;
+use App\Models\RpdTarget;
 use App\Models\TahunAnggaran;
 use App\Models\User;
 use App\Policies\AuditLogPolicy;
 use App\Policies\ProgramKerjaPolicy;
+use App\Policies\RealisasiLogPolicy;
 use App\Policies\RenjaKegiatanPolicy;
+use App\Policies\RevisiPaguLogPolicy;
+use App\Policies\RpdTargetPolicy;
 use App\Policies\TahunAnggaranPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -38,7 +44,7 @@ class SekataServiceProvider extends ServiceProvider
         $this->app->singleton(TransactionRunnerInterface::class, SqliteImmediateTransactionRunner::class);
         $this->app->singleton(ClockInterface::class, SystemClock::class);
         $this->app->singleton(QrRendererInterface::class, BaconQrRenderer::class);
-        $this->app->singleton(RenjaArchiveGuardInterface::class, DefaultRenjaArchiveGuard::class);
+        $this->app->singleton(RenjaArchiveGuardInterface::class, StrictRenjaArchiveGuard::class);
     }
 
     public function boot(): void
@@ -64,6 +70,9 @@ class SekataServiceProvider extends ServiceProvider
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(ProgramKerja::class, ProgramKerjaPolicy::class);
         Gate::policy(RenjaKegiatan::class, RenjaKegiatanPolicy::class);
+        Gate::policy(RevisiPaguLog::class, RevisiPaguLogPolicy::class);
+        Gate::policy(RpdTarget::class, RpdTargetPolicy::class);
+        Gate::policy(RealisasiLog::class, RealisasiLogPolicy::class);
 
         $this->configureRateLimiters();
     }

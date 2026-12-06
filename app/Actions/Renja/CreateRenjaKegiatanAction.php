@@ -2,8 +2,10 @@
 
 namespace App\Actions\Renja;
 
+use App\Actions\Anggaran\SeedInitialRealisasiAction;
 use App\Actions\Audit\RecordAuditLogAction;
 use App\Contracts\TransactionRunnerInterface;
+use App\Data\Anggaran\SeedInitialRealisasiData;
 use App\Data\Audit\AuditLogEntryData;
 use App\Data\Renja\CreateRenjaKegiatanData;
 use App\Infrastructure\Anggaran\MoneyDecimal;
@@ -16,6 +18,7 @@ final readonly class CreateRenjaKegiatanAction
     public function __construct(
         private TransactionRunnerInterface $transactions,
         private RecordAuditLogAction $recordAuditLog,
+        private SeedInitialRealisasiAction $seedInitialRealisasi,
     ) {}
 
     public function execute(CreateRenjaKegiatanData $data): RenjaKegiatan
@@ -65,6 +68,13 @@ final readonly class CreateRenjaKegiatanAction
                 'tahap_pencairan' => $data->tahapPencairan,
                 'status_kegiatan' => $data->statusKegiatan,
             ]);
+
+            $this->seedInitialRealisasi->execute(new SeedInitialRealisasiData(
+                actor: $data->actor,
+                renja: $renja,
+                ipAddress: $data->ipAddress,
+                userAgent: $data->userAgent,
+            ));
 
             $this->recordAuditLog->execute(new AuditLogEntryData(
                 action: 'renja.created',

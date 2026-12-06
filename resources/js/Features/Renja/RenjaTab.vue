@@ -1,6 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Archive, Pencil, Plus, Rows3, Search, Table2 } from 'lucide-vue-next';
+import {
+    Archive,
+    FileDown,
+    FileUp,
+    Pencil,
+    Plus,
+    RefreshCcw,
+    Rows3,
+    Search,
+    Table2,
+    Wallet,
+} from 'lucide-vue-next';
 import Alert from '@/Components/ui/Alert.vue';
 import Badge from '@/Components/ui/Badge.vue';
 import Button from '@/Components/ui/Button.vue';
@@ -8,6 +19,11 @@ import Card from '@/Components/ui/Card.vue';
 import Input from '@/Components/ui/Input.vue';
 import Select from '@/Components/ui/Select.vue';
 import Table from '@/Components/ui/Table.vue';
+import {
+    useAnggaranActions,
+    type RecordRealisasiPayload,
+    type RevisiPokPayload,
+} from '@/Composables/useAnggaranActions';
 import { useProgramKerja } from '@/Composables/useProgramKerja';
 import {
     useRenja,
@@ -15,6 +31,9 @@ import {
     type UpdateRenjaPayload,
 } from '@/Composables/useRenja';
 import { useWorkspaceToast } from '@/Composables/useWorkspaceToast';
+import ImportRenjaExcelModal from '@/Features/Anggaran/ImportRenjaExcelModal.vue';
+import RecordRealisasiModal from '@/Features/Anggaran/RecordRealisasiModal.vue';
+import RevisiPokModal from '@/Features/Anggaran/RevisiPokModal.vue';
 import ArchiveRenjaDialog from '@/Features/Renja/ArchiveRenjaDialog.vue';
 import RenjaFormModal from '@/Features/Renja/RenjaFormModal.vue';
 import { formatRupiah } from '@/lib/formatters';
@@ -36,10 +55,12 @@ const {
     programFilter,
     kelompokFilter,
     statusFilter,
+    fetchRenja,
     createRenja,
     updateRenja,
     archiveRenja,
 } = useRenja();
+const { revisiPok, recordRealisasi, importRenja, exportRenja } = useAnggaranActions();
 
 const { showToast } = useWorkspaceToast();
 
@@ -49,6 +70,15 @@ const editingRenja = ref<RenjaKegiatanItem | null>(null);
 
 const archiveDialogOpen = ref<boolean>(false);
 const archivingRenja = ref<RenjaKegiatanItem | null>(null);
+
+const revisiModalOpen = ref<boolean>(false);
+const revisiTarget = ref<RenjaKegiatanItem | null>(null);
+
+const realisasiModalOpen = ref<boolean>(false);
+const realisasiTarget = ref<RenjaKegiatanItem | null>(null);
+
+const importModalOpen = ref<boolean>(false);
+const exporting = ref<boolean>(false);
 
 function openCreateModal(): void {
     editingRenja.value = null;
@@ -78,6 +108,68 @@ async function handleUpdateSubmit(renjaId: number, payload: UpdateRenjaPayload):
 async function handleConfirmArchive(renjaId: number): Promise<void> {
     await archiveRenja(renjaId);
     showToast('Pos kegiatan RENJA berhasil diarsipkan.', 'success');
+}
+
+function openRevisiModal(item: RenjaKegiatanItem): void {
+    revisiTarget.value = item;
+    revisiModalOpen.value = true;
+}
+
+function openRealisasiModal(item: RenjaKegiatanItem): void {
+    realisasiTarget.value = item;
+    realisasiModalOpen.value = true;
+}
+
+async function handleRevisiSubmit(renjaId: number, payload: RevisiPokPayload): Promise<void> {
+    const result = await revisiPok(renjaId, payload);
+    await fetchRenja();
+    showToast(`Revisi POK ${result.renja.kode_kegiatan} tersimpan; pagu kini ${formatRupiah(result.renja.pagu)}.`, 'success');
+}
+
+async function handleRealisasiSubmit(
+    renjaId: number,
+    payload: RecordRealisasiPayload,
+): Promise<void> {
+    const result = await recordRealisasi(renjaId, payload);
+    await fetchRenja();
+    showToast(
+        `Realisasi ${result.renja.kode_kegiatan} tersimpan; serapan kini ${formatRupiah(result.renja.serapan)}.`,
+        'success',
+    );
+}
+
+async function handleImportFile(file: File): Promise<{ imported_count: number }> {
+    if (activeTahun.value === null) {
+        throw new Error('Tahun Anggaran aktif belum ditetapkan.');
+    }
+
+    const result = await importRenja(activeTahun.value, file);
+    await fetchRenja();
+    showToast(
+        `Impor RENJA berhasil: ${result.imported_count} pos kegiatan ditambahkan.`,
+        'success',
+    );
+
+    return result;
+}
+
+async function handleExport(): Promise<void> {
+    if (activeTahun.value === null) {
+        showToast('Tahun Anggaran aktif belum ditetapkan.', 'error');
+
+        return;
+    }
+
+    exporting.value = true;
+
+    try {
+        await exportRenja(activeTahun.value);
+        showToast(`Berkas Rekap RENJA TA ${activeTahun.value} berhasil diunduh.`, 'success');
+    } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Ekspor RENJA gagal.', 'error');
+    } finally {
+        exporting.value = false;
+    }
 }
 
 function resetFilters(): void {
@@ -188,7 +280,26 @@ function resetFilters(): void {
                 </Button>
             </div>
 
-            <div v-if="props.permissions.canManageData" class="flex items-center gap-2 shrink-0">
+            <div v-if="props.permissions.canManageData" class="flex flex-wrap items-center gap-2 shrink-0">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    :disabled="exporting || activeTahun === null"
+                    title="Unduh rekap RENJA dalam format .XLSX"
+                    @click="handleExport"
+                >
+                    <FileDown class="w-3.5 h-3.5" />
+                    <span>{{ exporting ? 'Mengunduh...' : 'Ekspor XLSX' }}</span>
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    title="Impor RENJA dari workbook .XLSX"
+                    @click="importModalOpen = true"
+                >
+                    <FileUp class="w-3.5 h-3.5" />
+                    <span>Impor XLSX</span>
+                </Button>
                 <Button variant="default" size="sm" @click="openCreateModal">
                     <Plus class="w-3.5 h-3.5" />
                     <span>Tambah Kegiatan</span>
@@ -321,10 +432,28 @@ function resetFilters(): void {
                         </Badge>
                     </td>
                     <td class="py-3 px-4 text-center whitespace-nowrap no-print">
-                        <div v-if="props.permissions.canManageData" class="inline-flex items-center gap-1.5">
+                        <div v-if="props.permissions.canManageData" class="inline-flex flex-wrap justify-center gap-1.5 max-w-[240px]">
                             <Button variant="outline" size="sm" @click="openEditModal(item)">
                                 <Pencil class="w-3 h-3" />
                                 <span>Edit</span>
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                title="Revisi pagu melalui jalur POK"
+                                @click="openRevisiModal(item)"
+                            >
+                                <RefreshCcw class="w-3 h-3 text-amber-700 dark:text-amber-300" />
+                                <span>Revisi POK</span>
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                title="Catat realisasi serapan"
+                                @click="openRealisasiModal(item)"
+                            >
+                                <Wallet class="w-3 h-3 text-emerald-700 dark:text-emerald-300" />
+                                <span>Realisasi</span>
                             </Button>
                             <Button variant="outline" size="sm" @click="openArchiveDialog(item)">
                                 <Archive class="w-3 h-3 text-rose-700 dark:text-rose-300" />
@@ -352,6 +481,24 @@ function resetFilters(): void {
             v-model:open="archiveDialogOpen"
             :renja="archivingRenja"
             :on-confirm-archive="handleConfirmArchive"
+        />
+
+        <RevisiPokModal
+            v-model:open="revisiModalOpen"
+            :renja="revisiTarget"
+            :on-submit="handleRevisiSubmit"
+        />
+
+        <RecordRealisasiModal
+            v-model:open="realisasiModalOpen"
+            :renja="realisasiTarget"
+            :on-submit="handleRealisasiSubmit"
+        />
+
+        <ImportRenjaExcelModal
+            v-model:open="importModalOpen"
+            :tahun="activeTahun"
+            :on-import="handleImportFile"
         />
     </div>
 </template>

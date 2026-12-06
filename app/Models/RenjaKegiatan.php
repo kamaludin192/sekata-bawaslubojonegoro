@@ -5,10 +5,12 @@ namespace App\Models;
 use App\Enums\KelompokAnggaran;
 use App\Enums\RenjaStatus;
 use App\Enums\TahapPencairan;
+use App\Infrastructure\Anggaran\MoneyCast;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
@@ -37,9 +39,9 @@ class RenjaKegiatan extends Model
             'tahun_anggaran' => 'integer',
             'program_id' => 'integer',
             'tanggal_kegiatan' => 'immutable_date',
-            'pagu_semula' => 'decimal:2',
-            'pagu' => 'decimal:2',
-            'serapan' => 'decimal:2',
+            'pagu_semula' => MoneyCast::class,
+            'pagu' => MoneyCast::class,
+            'serapan' => MoneyCast::class,
             'kelompok_anggaran' => KelompokAnggaran::class,
             'tahap_pencairan' => TahapPencairan::class,
             'status_kegiatan' => RenjaStatus::class,
@@ -95,5 +97,17 @@ class RenjaKegiatan extends Model
     public function programKerja(): BelongsTo
     {
         return $this->belongsTo(ProgramKerja::class, 'program_id');
+    }
+
+    public function revisiPaguLogs(): HasMany
+    {
+        return $this->hasMany(RevisiPaguLog::class, 'renja_id')->orderByDesc('id');
+    }
+
+    public function realisasiLogs(): HasMany
+    {
+        return $this->hasMany(RealisasiLog::class, 'renja_id')
+            ->orderBy('tanggal_realisasi')
+            ->orderBy('id');
     }
 }

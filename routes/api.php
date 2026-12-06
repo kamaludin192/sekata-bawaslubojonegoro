@@ -2,9 +2,15 @@
 
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\DeviceSessionController;
+use App\Http\Controllers\Api\V1\ExecutiveSummaryController;
 use App\Http\Controllers\Api\V1\JadwalController;
+use App\Http\Controllers\Api\V1\KurvaSController;
 use App\Http\Controllers\Api\V1\ProgramKerjaController;
+use App\Http\Controllers\Api\V1\RealisasiController;
+use App\Http\Controllers\Api\V1\RenjaExcelController;
 use App\Http\Controllers\Api\V1\RenjaKegiatanController;
+use App\Http\Controllers\Api\V1\RevisiPokController;
+use App\Http\Controllers\Api\V1\RpdTargetController;
 use App\Http\Controllers\Api\V1\TahunAnggaranController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +64,36 @@ Route::middleware(['auth', 'active', 'password.changed', '2fa.verified'])->group
     Route::delete('/renja/{renja}', [RenjaKegiatanController::class, 'destroy'])
         ->whereNumber('renja')
         ->name('api.v1.renja.destroy');
+
+    Route::post('/renja/import', [RenjaExcelController::class, 'import'])
+        ->name('api.v1.renja.import');
+    Route::get('/renja/export', [RenjaExcelController::class, 'export'])
+        ->name('api.v1.renja.export');
+
+    Route::get('/renja/{renja}/revisi-pagu', [RevisiPokController::class, 'index'])
+        ->whereNumber('renja')
+        ->name('api.v1.renja.revisi-pagu.index');
+    Route::post('/renja/{renja}/revisi-pagu', [RevisiPokController::class, 'store'])
+        ->whereNumber('renja')
+        ->name('api.v1.renja.revisi-pagu.store');
+
+    Route::get('/renja/{renja}/realisasi', [RealisasiController::class, 'index'])
+        ->whereNumber('renja')
+        ->name('api.v1.renja.realisasi.index');
+    Route::post('/renja/{renja}/realisasi', [RealisasiController::class, 'store'])
+        ->whereNumber('renja')
+        ->name('api.v1.renja.realisasi.store');
+
+    Route::get('/rpd-targets/{tahun}', [RpdTargetController::class, 'show'])
+        ->whereNumber('tahun')
+        ->name('api.v1.rpd-targets.show');
+    Route::put('/rpd-targets/{tahun}', [RpdTargetController::class, 'update'])
+        ->whereNumber('tahun')
+        ->name('api.v1.rpd-targets.update');
+
+    Route::get('/kurva-s', [KurvaSController::class, 'index'])->name('api.v1.kurva-s.index');
+    Route::get('/executive-summary', [ExecutiveSummaryController::class, 'index'])
+        ->name('api.v1.executive-summary.index');
 
     Route::get('/jadwal', [JadwalController::class, 'index'])->name('api.v1.jadwal.index');
 });

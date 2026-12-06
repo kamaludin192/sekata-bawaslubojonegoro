@@ -78,18 +78,21 @@
 
 ### Fase 3 — Dimensi 4 (Tertib Anggaran, Kurva-S Dinamis) & Impor/Ekspor Excel
 **Deliverables Implementasi:**
-- [ ] `ExecuteRevisiPokAction` + `RevisiPokData` DTO (jalur tunggal perubahan `pagu` + `revisi_pagu_logs` dalam `BEGIN IMMEDIATE`).
-- [ ] CRUD `rpd_targets` per TA (modal **Atur Target RPD**, validasi monoton naik `0..100%`) & `RecordRealisasiAction` (wajib `tanggal_realisasi <= today` dalam TA terkait, `bcmath` skala 2, dukung koreksi turun `serapan_sesudah`).
-- [ ] Sinkronisasi otomatis entri `realisasi_logs` awal saat `Create RENJA` atau `Import XLSX` memiliki `Serapan > 0` (`tanggal_kegiatan`, atau `today` untuk TA berjalan/depan, atau `YYYY-12-31` untuk TA arsip).
-- [ ] `CalculateKurvaSAction` + `KurvaSPointData` + `Composables/useKurvaS.ts` (12 bulan TA lampau, `1..bulanSekarang` + `null` untuk TA aktif, seluruhnya `null` untuk TA rencana).
-- [ ] `ImportRenjaExcelAction` (*insert-only* dalam 1 transaksi atomik) + Ekspor `.XLSX` lokal (`vendor/xlsx.full.min.js`).
+- [x] `ExecuteRevisiPokAction` + `RevisiPokData` DTO (jalur tunggal perubahan `pagu` + `revisi_pagu_logs` dalam `BEGIN IMMEDIATE`).
+- [x] CRUD `rpd_targets` per TA (modal **Atur Target RPD**, validasi monoton naik `0..100%`) & `RecordRealisasiAction` (wajib `tanggal_realisasi <= today` dalam TA terkait, `bcmath` skala 2, dukung koreksi turun `serapan_sesudah`).
+- [x] Sinkronisasi otomatis entri `realisasi_logs` awal saat `Create RENJA` atau `Import XLSX` memiliki `Serapan > 0` (`tanggal_kegiatan`, atau `today` untuk TA berjalan/depan, atau `YYYY-12-31` untuk TA arsip).
+- [x] `CalculateKurvaSAction` + `KurvaSPointData` + `Composables/useKurvaS.ts` (12 bulan TA lampau, `1..bulanSekarang` + `null` untuk TA aktif, seluruhnya `null` untuk TA rencana).
+- [x] `ImportRenjaExcelAction` (*insert-only* dalam 1 transaksi atomik) + Ekspor `.XLSX` server-side lokal via `PhpSpreadsheet` (tanpa CDN/vendor browser).
+- [x] `Features/Anggaran/` (Ringkasan Eksekutif dengan grafik Kurva-S Chart.js lokal, modal Revisi POK/Target RPD/Realisasi, impor & ekspor `.XLSX`) terhubung ke tab Ringkasan dan RENJA; aksi mutasi disembunyikan untuk peran `User`.
 
 **Checklist Test Wajib Fase 3:**
-- [ ] Test `ExecuteRevisiPokAction` atomik memperbarui `pagu`, menyimpan `revisi_pagu_logs`, dan mencatat `audit_logs`.
-- [ ] Test validasi `rpd_targets` menolak persentase menurun (`bulan N < bulan N-1`) atau di luar `0..100`.
-- [ ] Test `RecordRealisasiAction` menolak `serapan_sesudah > pagu` atau tanggal masa depan/lintas TA, menerima koreksi turun, serta menghasilkan deret Kurva-S `bcmath` akurat (`null` pada bulan mendatang).
-- [ ] Test `Create RENJA` & `Import XLSX` dengan `Serapan > 0` otomatis membuat `realisasi_logs` sehingga KPI sama dengan titik akhir Kurva-S.
-- [ ] Test `ImportRenjaExcelAction` melakukan rollback total (HTTP 422 dengan daftar baris error) jika ada duplikat `kode_kegiatan` atau `kode_program` tidak terdaftar pada TA aktif.
+- [x] Test `ExecuteRevisiPokAction` atomik memperbarui `pagu`, menyimpan `revisi_pagu_logs`, dan mencatat `audit_logs`.
+- [x] Test validasi `rpd_targets` menolak persentase menurun (`bulan N < bulan N-1`) atau di luar `0..100`.
+- [x] Test `RecordRealisasiAction` menolak `serapan_sesudah > pagu` atau tanggal masa depan/lintas TA, menerima koreksi turun, serta menghasilkan deret Kurva-S `bcmath` akurat (`null` pada bulan mendatang).
+- [x] Test `Create RENJA` & `Import XLSX` dengan `Serapan > 0` otomatis membuat `realisasi_logs` sehingga KPI sama dengan titik akhir Kurva-S.
+- [x] Test `ImportRenjaExcelAction` melakukan rollback total (HTTP 422 dengan daftar baris error) jika ada duplikat `kode_kegiatan` atau `kode_program` tidak terdaftar pada TA aktif.
+- [x] Test impor sel nominal numerik `.XLSX` tetap presisi 2 desimal tanpa aritmetika float.
+- [x] Test `StrictRenjaArchiveGuard` menolak arsip RENJA yang memiliki riwayat Revisi POK atau realisasi, termasuk saat serapan kembali `0.00`.
 
 ---
 
@@ -131,7 +134,7 @@
 | **AC-01** | Instalasi bersih SQLite + bootstrap Master + paksa ganti sandi & 2FA TOTP | Fase 1 | [ ] |
 | **AC-02** | Sinkronisasi data 4 Dimensi lintas perangkat tanpa `localStorage` bisnis/simulasi | Fase 2–4 | [ ] |
 | **AC-03** | Penegakan DB `idx_users_single_active_admin`, RBAC Policy, kunci pagu, `SoftDeletes`, & `reopen` | Fase 1–4 | [ ] |
-| **AC-04** | Kurva-S dinamis `rpd_targets` + `realisasi_logs` + rollback Excel duplikat | Fase 3 | [ ] |
+| **AC-04** | Kurva-S dinamis `rpd_targets` + `realisasi_logs` + rollback Excel duplikat | Fase 3 | [x] |
 | **AC-05** | Storage `lampiran_bukti` privat di luar `public/` + stream berotorisasi | Fase 4 | [ ] |
 | **AC-06** | Backup `.ZIP` bebas kredensial + Restore `.ZIP` atomik Password+TOTP | Fase 5 | [ ] |
 | **AC-07** | QR cetak web & `.DOC` PNG tervalidasi anti-tampering di `/verifikasi` | Fase 5 | [ ] |

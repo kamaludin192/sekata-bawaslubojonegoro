@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import AppShellLayout from '@/Components/layout/AppShellLayout.vue';
+import ExecutiveSummaryTab from '@/Features/Anggaran/ExecutiveSummaryTab.vue';
 import JadwalTab from '@/Features/Jadwal/JadwalTab.vue';
 import ProgramKerjaTab from '@/Features/ProgramKerja/ProgramKerjaTab.vue';
 import RenjaTab from '@/Features/Renja/RenjaTab.vue';
@@ -56,15 +57,9 @@ function selectTab(tabId: WorkspaceTabId): void {
         :initial-tahun="props.initialTahun"
         @select-tab="selectTab"
     >
-        <PhasePlaceholderTab
+        <ExecutiveSummaryTab
             v-if="activeTab === 'dashboard'"
-            title="Ikhtisar Eksekutif & Kurva-S Dinamis"
-            phase-label="Dijadwalkan pada Fase 3"
-            description="Menampilkan kartu KPI 4 Dimensi berbasis aritmetika presisi bcmath, grafik Kurva-S RPD vs Realisasi SP2D, distribusi status tertib anggaran, serta peringatan potensi geser."
-            :highlights="[
-                'Sinkron langsung dengan Tahun Anggaran aktif di Topbar',
-                'Tombol Atur Target RPD dan Cetak Kop ber-QR resmi',
-            ]"
+            :permissions="permissions"
         />
 
         <ProgramKerjaTab
