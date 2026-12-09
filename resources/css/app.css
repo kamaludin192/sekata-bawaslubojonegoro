@@ -155,10 +155,22 @@ table.table-compact td {
     font-size: 11.5px !important;
 }
 
+/* Sticky header cells move independently from the <tr>, so the row's own
+   background scrolls away and body rows show through the header text.
+   Give every sticky <th> a solid fill (light and dark) instead of relying
+   on the parent row. */
 .sticky-table thead th {
     position: sticky;
     top: 0;
     z-index: 10;
+    background-color: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.dark .sticky-table thead th,
+.dark-mode .sticky-table thead th {
+    background-color: #0F172A;
+    border-bottom-color: #1E293B;
 }
 
 body.presentation-mode aside,
