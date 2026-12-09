@@ -94,6 +94,35 @@ summary:focus-visible {
     outline-color: #FBBF24;
 }
 
+/* Native <select> option popups are painted by the browser/OS, not by the
+   Tailwind utility classes on the control. Without an explicit scheme, an
+   app-level dark theme could render light option text on a light popup (or
+   dark text on a dark popup), making the list unreadable. */
+select {
+    color-scheme: light;
+}
+
+.dark select,
+.dark-mode select {
+    color-scheme: dark;
+}
+
+select option {
+    background-color: #FFFFFF;
+    color: #0F172A;
+}
+
+.dark select option,
+.dark-mode select option {
+    background-color: #1E293B;
+    color: #F8FAFC;
+}
+
+select option:disabled,
+select option[disabled] {
+    color: #94A3B8;
+}
+
 .logo-badge {
     background-color: #FFFFFF;
 }
